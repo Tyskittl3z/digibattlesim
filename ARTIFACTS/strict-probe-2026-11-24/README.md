@@ -53,10 +53,12 @@ The next records check Bot B's paid BT11-112 reaction during Bot A's attack,
 the reactivated EX13-023 orientation effect that readies the blocker, and the
 older BT22-023 unsuspend trigger. That last optional trigger is activated when
 the blocker is already ready, so it changes no orientation and consumes its
-once-per-turn use. The current record, `game-0000-after-inherited-noop.json`,
-pauses at command 95 before confirming the attack redirected to Bot B's
-blocker with `RULE_ATTACK_CONFIRM_WINDOW_INVALID`. The strict judge has only
-checked player-target confirmation so far.
+once-per-turn use. The current record, `game-0000-after-promo-search.json`,
+checks the battle against Bot B's blocker using printed DP, trashes Bot A's
+losing stack, and leaves security unchanged. Bot A then plays P-138 and
+resolves its printed [On Play] search. The latest pause is command 106 at
+`RULE_ULFORCE_ORIENTATION_CHOICE_UNREVIEWED`, after several further checked
+actions. That EX13-023 orientation choice needs review.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

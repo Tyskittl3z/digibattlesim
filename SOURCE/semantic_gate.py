@@ -490,6 +490,11 @@ def _play_card(context, before, command, source):
                             if definition['type'] == 'Digimon' or owner != seat:
                                 continue
                             raise RuntimeHalt('RULE_PLAY_LIVE_EGG_REACTION_UNREVIEWED: ' + physical)
+                        if (_physical_number(physical) == 'EX13-022'
+                                and field == 'main_text' and line == _EX13_022_OBSERVER):
+                            if definition['type'] == 'Digimon' or owner != seat:
+                                continue
+                            raise RuntimeHalt('RULE_PLAY_LIVE_TAMER_REACTION_UNREVIEWED: ' + physical)
                         raise RuntimeHalt('RULE_PLAY_OBSERVER_UNREVIEWED: ' + physical)
     cost = definition['play_cost']
     if type(cost) is not int or cost < 0 or cost > state['memory'] + 10:
@@ -499,6 +504,8 @@ def _play_card(context, before, command, source):
     text = definition['main_text']
     if definition['card_number'] == 'EX13-017' and text == _EX13_017_SEARCH:
         effect_id = 'EX13-017.on_play_search'
+    elif definition['card_number'] == 'P-138' and text == _P_138_SEARCH:
+        effect_id = 'P-138.on_play_search'
     elif (definition['card_number'] == 'BT11-112'
             and text == '\n'.join((_BT11_112_ON_PLAY, _BT11_112_SUSPEND,
                                     _BT11_112_UNSUSPEND))):
@@ -1108,7 +1115,7 @@ def _resolve_promo_search(context, before, command, source, pending):
             or stack is None or stack['instance_id'] != pending['instance']
             or stack['cards'][-1] != key or _physical_number(key) != 'P-138'
             or context.card(seat, 'P-138').effect_text('main_text') != _P_138_SEARCH
-            or pending['trigger'].get('kind') != 'When Digivolving'
+            or pending['trigger'].get('kind') not in ('When Digivolving', 'On Play')
             or pending['trigger'].get('card') != key):
         raise RuntimeHalt('RULE_PROMO_SEARCH_PENDING_MISMATCH')
     choice = command['args'].get('choice')
@@ -2059,12 +2066,69 @@ def _confirm_attack(context, before, command, source):
     if (state['terminal'] or state['phase'] != 'MAIN' or state['pending']
             or attack is None or attack['window'] != 'CONFIRM'
             or attack['controller'] != seat or state['active'] != seat
-            or attack['target'] != 'PLAYER' or attack['checked'] is not None):
+            or attack['checked'] is not None):
         raise RuntimeHalt('RULE_ATTACK_CONFIRM_WINDOW_INVALID')
     attacker = state['battle'][seat].get(attack['attacker'])
     if attacker is None or attacker['instance_id'] != attack['attacker_instance']:
         raise RuntimeHalt('RULE_ATTACKER_CHANGED_UNREVIEWED')
     defender = attack['defender']
+    if attack['target'] != 'PLAYER':
+        target_key = attack['target']
+        target = state['battle'][defender].get(target_key)
+        if (not attack['block_used'] or target is None
+                or target['instance_id'] != attack['target_instance']):
+            raise RuntimeHalt('RULE_BLOCKED_TARGET_CHANGED_UNREVIEWED')
+        for owner, key, stack in ((seat, attack['attacker'], attacker),
+                                  (defender, target_key, target)):
+            _reviewed_attack_statuses(context, state, owner, key, stack)
+            if context.card(owner, _physical_number(stack['cards'][-1])).kind != 'Digimon':
+                raise RuntimeHalt('RULE_BATTLE_PARTICIPANT_NOT_DIGIMON')
+        attacker_dp = context.card(seat, _physical_number(attacker['cards'][-1])).to_dict()['dp']
+        defender_dp = context.card(defender, _physical_number(target['cards'][-1])).to_dict()['dp']
+        if (type(attacker_dp) is not int or type(defender_dp) is not int
+                or min(attacker_dp, defender_dp) <= 0):
+            raise RuntimeHalt('RULE_BATTLE_DP_UNREVIEWED')
+        losers = []
+        if attacker_dp <= defender_dp:
+            losers.append('ATTACKER')
+        if defender_dp <= attacker_dp:
+            losers.append('DEFENDER')
+        for label, owner, key, stack in (
+                ('ATTACKER', seat, attack['attacker'], attacker),
+                ('DEFENDER', defender, target_key, target)):
+            if label not in losers:
+                continue
+            for index, physical in enumerate(stack['cards']):
+                field = 'main_text' if index == len(stack['cards']) - 1 else 'inherited_text'
+                text = context.card(owner, _physical_number(physical)).effect_text(field)
+                if ('＜Evade＞' in text or '[On Deletion]' in text
+                        or 'would be deleted' in text.lower()):
+                    raise RuntimeHalt('RULE_BATTLE_PREVENTION_OR_DELETION_UNREVIEWED: ' + physical)
+            if not stack['suspended'] and any('Evade' in grant['effect'].get('keywords', [])
+                    for grant in stack['statuses'].get('effect_grants', [])):
+                raise RuntimeHalt('RULE_BATTLE_EVADE_CHOICE_UNREVIEWED: ' + key)
+        for owner in ('A', 'B'):
+            for observer in state['battle'][owner].values():
+                for index, physical in enumerate(observer['cards']):
+                    field = 'main_text' if index == len(observer['cards']) - 1 else 'inherited_text'
+                    text = context.card(owner, _physical_number(physical)).effect_text(field)
+                    if '[On Deletion]' in text or re.search(r'when[^,.]*\bdeleted\b', text, re.I):
+                        raise RuntimeHalt('RULE_BATTLE_DELETION_OBSERVER_UNREVIEWED: ' + physical)
+        if 'DEFENDER' in losers and 'ATTACKER' not in losers:
+            for physical in attacker['cards']:
+                card = context.card(seat, _physical_number(physical))
+                if '＜Piercing＞' in card.effect_text('main_text') + card.effect_text('inherited_text'):
+                    raise RuntimeHalt('RULE_BATTLE_PIERCING_UNREVIEWED: ' + physical)
+        expected = copy.deepcopy(before)
+        new = expected['state']
+        for label, owner, key, stack in (
+                ('ATTACKER', seat, attack['attacker'], attacker),
+                ('DEFENDER', defender, target_key, target)):
+            if label in losers:
+                new['zones'][owner]['trash'].extend(stack['cards'])
+                del new['battle'][owner][key]
+        new['attack']['window'] = 'END'
+        return expected, {'success': True, 'battle_losers': losers}
     security = state['zones'][defender]['security']
     if not security:
         raise RuntimeHalt('RULE_DIRECT_WIN_CHECK_UNREVIEWED')
