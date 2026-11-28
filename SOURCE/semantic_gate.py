@@ -220,7 +220,20 @@ def _advance_phase(context, before, command, source):
         for key, stack in state['battle'][seat].items():
             _reviewed_attack_statuses(context, state, seat, key, stack)
             if stack['suspended']:
-                raise RuntimeHalt('RULE_UNSUSPEND_INTERACTION_UNREVIEWED: ' + key)
+                if context.card(seat, _physical_number(stack['cards'][-1])).kind != 'Tamer':
+                    raise RuntimeHalt('RULE_UNSUSPEND_INTERACTION_UNREVIEWED: ' + key)
+                for owner in ('A', 'B'):
+                    for observer in state['battle'][owner].values():
+                        for index, physical in enumerate(observer['cards']):
+                            field = ('main_text' if index == len(observer['cards']) - 1
+                                     else 'inherited_text')
+                            text = context.card(owner, _physical_number(physical)).effect_text(field)
+                            for line in text.splitlines():
+                                clause = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
+                                if (clause.startswith('When ') and 'unsuspend' in clause.lower()
+                                        and 'Digimon' not in clause):
+                                    raise RuntimeHalt('RULE_TAMER_UNSUSPEND_OBSERVER_UNREVIEWED: ' + physical)
+                new['battle'][seat][key]['suspended'] = False
         new['phase'] = 'DRAW'
     elif phase == 'UNSUSPEND':
         new['phase'] = 'DRAW'
@@ -293,8 +306,16 @@ def _breeding_choice(context, before, command, source):
 def _breeding_evolution(context, before, command, source):
     state = _ordinary_window(before, command)
     seat, args = command['seat'], command['args']
-    if state['phase'] != 'MAIN' or any(state['battle'][s] for s in ('A', 'B')):
+    if state['phase'] != 'MAIN':
         raise RuntimeHalt('RULE_BREEDING_EVOLUTION_BOARD_UNREVIEWED')
+    for owner in ('A', 'B'):
+        for key, observer in state['battle'][owner].items():
+            _reviewed_attack_statuses(context, state, owner, key, observer)
+            for index, physical in enumerate(observer['cards']):
+                field = 'main_text' if index == len(observer['cards']) - 1 else 'inherited_text'
+                if 'breeding' in context.card(owner,
+                        _physical_number(physical)).effect_text(field).lower():
+                    raise RuntimeHalt('RULE_BREEDING_BOARD_OBSERVER_UNREVIEWED: ' + physical)
     stack = state['breeding'][seat]
     if not stack:
         raise RuntimeHalt('RULE_BREEDING_SOURCE_MISSING')
@@ -448,11 +469,11 @@ def _play_card(context, before, command, source):
                     if re.search(r'\b(?:cannot|can\'t) play\b', body, re.I):
                         raise RuntimeHalt('RULE_PLAY_RESTRICTION_UNREVIEWED: ' + physical)
                     if re.search(r'\bwhen\b[^.]*\bplayed\b', body, re.I):
-                        if (definition['type'] == 'Digimon'
-                                and _physical_number(physical) == 'EX13-002'
-                                and field == 'inherited_text'
-                                and line == _EX13_002_EGG):
-                            continue
+                        if (_physical_number(physical) == 'EX13-002'
+                                and field == 'inherited_text' and line == _EX13_002_EGG):
+                            if definition['type'] == 'Digimon' or owner != seat:
+                                continue
+                            raise RuntimeHalt('RULE_PLAY_LIVE_EGG_REACTION_UNREVIEWED: ' + physical)
                         raise RuntimeHalt('RULE_PLAY_OBSERVER_UNREVIEWED: ' + physical)
     cost = definition['play_cost']
     if type(cost) is not int or cost < 0 or cost > state['memory'] + 10:
@@ -462,6 +483,10 @@ def _play_card(context, before, command, source):
     text = definition['main_text']
     if definition['card_number'] == 'EX13-017' and text == _EX13_017_SEARCH:
         effect_id = 'EX13-017.on_play_search'
+    elif (definition['card_number'] == 'BT11-112'
+            and text == '\n'.join((_BT11_112_ON_PLAY, _BT11_112_SUSPEND,
+                                    _BT11_112_UNSUSPEND))):
+        effect_id = 'BT11-112.on_play_grant'
     elif text == '':
         effect_id = None
     else:
@@ -701,6 +726,8 @@ def _resolve_blocker_evade_grant(context, before, command, source, pending):
     expected = copy.deepcopy(before)
     new = expected['state']
     new['pending'] = [effect for effect in state['pending'] if effect['id'] != pending['id']]
+    if not new['pending'] and new['memory'] < 0:
+        new['phase'] = 'END_OF_TURN'
     if choice is None:
         return expected, {'target': None, 'processing': 'NO_ELIGIBLE_TARGET',
                           'full_match_credit': 0}
@@ -726,7 +753,7 @@ def _resolve_egg_unsuspend(context, before, command, source, pending):
                   if source_key in item['cards'][:-1]), None)
     if (seat != state['active'] or seat != pending['seat']
             or pending['id'] != command['args'].get('pending_id')
-            or pending['field'] != 'inherited_text' or len(state['pending']) != 1
+            or pending['field'] != 'inherited_text'
             or pending['usage'] != usage or usage in state['once_used']
             or stack is None or stack['instance_id'] != pending['instance']
             or context.card(seat, _physical_number(source_key)).effect_text('inherited_text')
@@ -737,8 +764,11 @@ def _resolve_egg_unsuspend(context, before, command, source, pending):
         raise RuntimeHalt('RULE_EGG_UNSUSPEND_CHOICE_INVALID')
     expected = copy.deepcopy(before)
     new = expected['state']
-    new['pending'] = []
+    new['pending'] = [effect for effect in state['pending']
+                      if effect['id'] != pending['id']]
     new['once_used'] = sorted(state['once_used'] + [usage])
+    if not new['pending'] and new['memory'] < 0:
+        new['phase'] = 'END_OF_TURN'
     if not choice:
         return expected, {'changed': False,
             'processing': 'OPTIONAL_PROCESSING_DECLINED_AFTER_ACTIVATION',
@@ -748,7 +778,9 @@ def _resolve_egg_unsuspend(context, before, command, source, pending):
     if 'Veedramon' not in top.name or 'Blue' not in top.to_dict()['colors']:
         raise RuntimeHalt('RULE_EGG_UNSUSPEND_TARGET_INVALID')
     if not stack['suspended']:
-        raise RuntimeHalt('RULE_EGG_UNSUSPEND_ALREADY_READY')
+        return expected, {'suspended_before': False, 'suspended_after': False,
+            'changed': False, 'prohibition': None, 'processing': 'UNSUSPEND_SELECTED',
+            'once_per_turn_consumed': True, 'full_match_credit': 0}
     statuses = stack['statuses']
     if set(statuses) - {'effect_grants'} or any(
             'cannot_unsuspend' in grant['effect'].get('restrictions', [])
@@ -871,16 +903,28 @@ def _resolve_ulforce_tamer(context, before, command, source, pending):
         raise RuntimeHalt('RULE_TAMER_PLAY_TEXT_UNREVIEWED: ' + definition['card_number'])
     if context.card(seat, _physical_number(key)).name.find('Veedramon') < 0:
         raise RuntimeHalt('RULE_ULFORCE_TAMER_SOURCE_MISMATCH')
-    for physical in stack['cards'][:-1]:
-        inherited = context.card(seat, _physical_number(physical)).effect_text('inherited_text')
-        if 'Tamers are played' not in inherited:
-            continue
-        if _physical_number(physical) == 'EX13-002' and inherited == _EX13_002_EGG:
-            prior = [state['turn'], seat, physical, stack['instance_id'],
-                     'EX13-002.tamer_play_unsuspend']
-            if prior in state['once_used']:
+    reactions = []
+    for observer in state['battle'][seat].values():
+        for index, physical in enumerate(observer['cards']):
+            field = 'main_text' if index == len(observer['cards']) - 1 else 'inherited_text'
+            observer_text = context.card(seat, _physical_number(physical)).effect_text(field)
+            if 'Tamers are played' not in observer_text:
                 continue
-        raise RuntimeHalt('RULE_TAMER_PLAY_REACTION_UNREVIEWED: ' + physical)
+            if (_physical_number(physical) == 'EX13-002' and field == 'inherited_text'
+                    and observer_text == _EX13_002_EGG):
+                if ('Blue' not in definition['colors'] or 'Veedramon' not in
+                        context.card(seat, _physical_number(observer['cards'][-1])).name):
+                    continue
+                effect = 'EX13-002.tamer_play_unsuspend'
+            elif (_physical_number(physical) == 'EX13-022' and field == 'main_text'
+                    and _EX13_022_OBSERVER in observer_text.splitlines()):
+                effect = 'EX13-022.tamer_play_restriction'
+            else:
+                raise RuntimeHalt('RULE_TAMER_PLAY_REACTION_UNREVIEWED: ' + physical)
+            observer_usage = [state['turn'], seat, physical, observer['instance_id'], effect]
+            if observer_usage not in state['once_used']:
+                reactions.append((physical, field, observer['instance_id'], effect,
+                                  observer_usage))
     new['zones'][seat]['hand'].remove(choice)
     new['entity_sequence'] += 1
     instance = 'entity-' + str(new['entity_sequence'])
@@ -892,17 +936,16 @@ def _resolve_ulforce_tamer(context, before, command, source, pending):
         'seat': seat, 'source': choice, 'effect_id': 'BT11-112.on_play_grant',
         'field': 'main_text', 'instance': instance, 'depth': pending['depth'] + 1,
         'trigger': {'kind': 'On Play', 'card': choice}, 'usage': []})
-    observer_usage = [state['turn'], seat, key, stack['instance_id'],
-                      'EX13-022.tamer_play_restriction']
-    if observer_usage in state['once_used']:
-        raise RuntimeHalt('RULE_ULFORCE_OBSERVER_ALREADY_USED_UNREVIEWED')
-    new['effect_sequence'] += 1
-    new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
-        'seat': seat, 'source': key, 'effect_id': 'EX13-022.tamer_play_restriction',
-        'field': 'main_text', 'instance': stack['instance_id'],
-        'depth': pending['depth'] + 1,
-        'trigger': {'kind': 'Tamer Played', 'played_card': choice, 'played_seat': seat},
-        'usage': observer_usage})
+    triggered = ['BT11-112.on_play_grant']
+    for physical, field, observer_instance, effect, observer_usage in reactions:
+        new['effect_sequence'] += 1
+        new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+            'seat': seat, 'source': physical, 'effect_id': effect,
+            'field': field, 'instance': observer_instance,
+            'depth': pending['depth'] + 1,
+            'trigger': {'kind': 'Tamer Played', 'played_card': choice,
+                        'played_seat': seat}, 'usage': observer_usage})
+        triggered.append(effect)
     official = definition['official_source']
     play = {'played_card': choice, 'cost': 0, 'memory_after': state['memory'],
         'full_match_credit': 0, 'rules_source': _source_at(source,
@@ -910,7 +953,7 @@ def _resolve_ulforce_tamer(context, before, command, source, pending):
         'card_source': {'url': official['url'], 'sha256': official['sha256'],
             'locator': '#BT11-112 printed type, play cost and main effects'},
         'scope_context_id': context.matchup_id, 'printed_trigger': 'On Play',
-        'triggered_effects': ['BT11-112.on_play_grant', 'EX13-022.tamer_play_restriction'],
+        'triggered_effects': triggered,
         'play_method': 'EFFECT_WITHOUT_PAYING_COST', 'assembly_materials': []}
     return expected, {'played_card': choice, 'play': play,
         'processing': 'TAMER_PLAYED_WITHOUT_PAYING_COST',

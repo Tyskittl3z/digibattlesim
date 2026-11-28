@@ -22,22 +22,30 @@ the attack ends. The second declaration checks the live Blocker and Evade grant
 and BT11-112's suspension trigger. Bot A declines that optional effect. The
 next security check reveals LM-057; its printed Security text searches two
 cards and places the Option in the battle area. Bot A then plays EX13-017 on
-the populated board. The latest record, `game-0000-after-live-play.json`,
-then digivolves the suspended stack into EX13-022, draws a card, and plays
+the populated board. A later record digivolves the suspended stack into
+EX13-022, draws a card, and plays
 BT11-112 without paying its cost. The new Tamer grants Blocker and Evade, and
 EX13-022 restricts an opposing Digimon from suspending until the opponent's
-turn ends. Turn transition and the ready-card unsuspend window pass. The latest
-records then check Bot B's breeding promotion, EX13-069's conditional memory
+turn ends. Turn transition and the ready-card unsuspend window pass. Later
+records check Bot B's breeding promotion, EX13-069's conditional memory
 gain, and BT22-023's printed digivolution and return of A's standalone
-EX13-017 to the bottom of A's deck. The latest record,
-subsequent records check Bot B's EX13-023 digivolution, its orientation change,
+EX13-017 to the bottom of A's deck. Subsequent records check Bot B's
+EX13-023 digivolution, its orientation change,
 BT22-023's inherited unsuspend, the inherited memory gain, and EX13-069's
-Tamer suspension and draw. The latest record, `game-0000-after-rina-draw.json`,
-then check EX13-069's reduced-cost follow-up digivolution, P-138's printed
+Tamer suspension and draw. The following records check EX13-069's
+reduced-cost follow-up digivolution, P-138's printed
 search, EX13-023's return of the opponent's fewest-source stack, and the
-expiry of a temporary suspension restriction at turn end. The latest record,
-`game-0000-after-grant-expiry.json`, pauses before Bot A's breeding
-digivolution at command 68.
+expiry of a temporary suspension restriction at turn end. The latest records
+check Bot A's breeding digivolution on a populated board, BT11-112's main
+play on Bot A's turn, the turn-end handling of its grant when there is no
+eligible target, and Bot B's turn-start Tamer unsuspend. Bot B then plays
+BT11-112 through EX13-022. Its On Play grant, the inherited EX13-002 egg on a
+different live stack, and EX13-022's restriction are queued in printed order.
+The selected egg effect is activated while its Digimon is already ready; it
+changes no orientation and leaves the restriction pending. The current record,
+`game-0000-after-egg-parallel.json`, passes that choice and pauses before Bot
+A's breeding promotion at command 86 with
+`RULE_PROMOTION_EFFECT_UNREVIEWED: A:EX13-017#3`.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

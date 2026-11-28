@@ -790,6 +790,100 @@ class SemanticGateTests(unittest.TestCase):
         self.assertEqual(receipt['checker'], 'FINISH_TURN')
         self.assertEqual(runtime.snapshot(), before)
 
+    def test_breeding_digivolution_with_populated_battle_area(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-grant-expiry.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {k: record['commands'][-1][k] for k in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'BREEDING_EVOLUTION', 'A', command['args'], ROOT))
+        self.assertEqual(result['cost'], 0)
+        self.assertEqual(trial.state.breeding['A'][-1].key, 'A:EX13-017#3')
+        self.assertEqual(receipt['checker'], 'BREEDING_EVOLUTION')
+        self.assertEqual(runtime.snapshot(), before)
+
+    def test_tamer_play_ignores_opponents_your_tamer_trigger(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-breeding-live.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {k: record['commands'][-1][k] for k in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'PLAY_CARD', 'A', command['args'], ROOT))
+        self.assertEqual(result['triggered_effects'], ['BT11-112.on_play_grant'])
+        self.assertEqual(result['memory_after'], -1)
+        self.assertEqual(trial.state.pending[0]['effect_id'], 'BT11-112.on_play_grant')
+        self.assertEqual(receipt['checker'], 'PLAY_CARD')
+        self.assertEqual(runtime.snapshot(), before)
+
+    def test_tamer_grant_without_target_closes_negative_memory_turn(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-tamer-main-play.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {k: record['commands'][-1][k] for k in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'A', command['args'], ROOT))
+        self.assertEqual(result['processing'], 'NO_ELIGIBLE_TARGET')
+        self.assertEqual(trial.state.phase, 'END_OF_TURN')
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
+    def test_turn_start_unsuspends_tamer_without_digimon_reaction(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-no-target-grant.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {k: record['commands'][-1][k] for k in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'ADVANCE_PHASE', 'B', command['args'], ROOT))
+        self.assertEqual(result['phase'], 'DRAW')
+        self.assertFalse(trial.state.battle['B']['B:EX13-069#1'].suspended)
+        self.assertEqual(receipt['checker'], 'ADVANCE_PHASE')
+        self.assertEqual(runtime.snapshot(), before)
+
+    def test_free_tamer_play_queues_egg_on_other_live_stack_in_order(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-tamer-unsuspend.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {k: record['commands'][-1][k] for k in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertEqual(result['play']['triggered_effects'],
+                         ['BT11-112.on_play_grant', 'EX13-002.tamer_play_unsuspend',
+                          'EX13-022.tamer_play_restriction'])
+        self.assertEqual([item['effect_id'] for item in trial.state.pending],
+                         result['play']['triggered_effects'])
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
     def test_encountered_blocker_evade_grant_checks_target_and_expiry(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
         record = json.loads((path / 'game-0000-after-child-gap.json').read_bytes())
@@ -836,6 +930,27 @@ class SemanticGateTests(unittest.TestCase):
         self.assertEqual([effect['effect_id'] for effect in trial.state.pending],
                          ['EX1-013.unsuspend_memory', 'BT11-112.unsuspend_memory'])
         self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+
+    def test_ready_egg_unsuspend_preserves_parallel_tamer_restriction(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-cross-stack-egg.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertEqual(result['processing'], 'UNSUSPEND_SELECTED')
+        self.assertFalse(result['changed'])
+        self.assertEqual([effect['effect_id'] for effect in trial.state.pending],
+                         ['EX13-022.tamer_play_restriction'])
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
 
     def test_encountered_memory_reactions_each_gain_one_and_consume_once(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
