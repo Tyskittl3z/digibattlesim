@@ -1015,6 +1015,72 @@ class SemanticGateTests(unittest.TestCase):
         self.assertEqual(receipt['checker'], 'BLOCK_CHOICE')
         self.assertEqual(runtime.snapshot(), before)
 
+    def test_defender_rina_reactivates_printed_effect_during_block(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-block.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertTrue(result['suspension_paid'])
+        self.assertEqual(result['activated_effect'], 'EX13-023.orientation')
+        self.assertTrue(trial.state.battle['B']['B:BT11-112#1'].suspended)
+        self.assertEqual([effect['effect_id'] for effect in trial.state.pending],
+                         ['BT22-023.inherited_unsuspend', 'EX13-023.orientation'])
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
+    def test_reactivated_orientation_unsuspends_blocker_off_turn(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-defender-rina.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertTrue(result['changed'])
+        self.assertFalse(trial.state.battle['B']['B:EX13-023#2'].suspended)
+        self.assertEqual([effect['effect_id'] for effect in trial.state.pending],
+                         ['BT22-023.inherited_unsuspend'])
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
+    def test_delayed_inherited_unsuspend_on_ready_blocker_consumes_use(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-reactivated-orientation.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertFalse(result['changed'])
+        self.assertEqual(result['processing'], 'OPTIONAL_UNSUSPEND_SELECTED')
+        self.assertFalse(trial.state.battle['B']['B:EX13-023#2'].suspended)
+        self.assertEqual(trial.state.pending, [])
+        self.assertIn((7, 'B', 'B:BT22-023#1', 'BT22-023.inherited_unsuspend'),
+                      trial.state.once_used)
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
     def test_encountered_memory_reactions_each_gain_one_and_consume_once(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
         record = json.loads((path / 'game-0000-after-egg.json').read_bytes())

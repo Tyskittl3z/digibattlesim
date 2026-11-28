@@ -49,9 +49,14 @@ phase, and checks Bot A's attack declaration. The attack observer check now
 distinguishes Bot B's inactive self-suspension effect from a trigger on Bot A's
 attacker. Bot B blocks with EX13-023 using its active Blocker grant; the block
 queues BT22-023's inherited unsuspend and BT11-112's Tamer suspension reaction.
-The current pause is command 92 at `RULE_RINA_SUSPENSION_PENDING_MISMATCH`:
-Bot B selected BT11-112's paid reaction during Bot A's attack, alongside the
-other pending effect. That off-turn pending group needs strict review.
+The next records check Bot B's paid BT11-112 reaction during Bot A's attack,
+the reactivated EX13-023 orientation effect that readies the blocker, and the
+older BT22-023 unsuspend trigger. That last optional trigger is activated when
+the blocker is already ready, so it changes no orientation and consumes its
+once-per-turn use. The current record, `game-0000-after-inherited-noop.json`,
+pauses at command 95 before confirming the attack redirected to Bot B's
+blocker with `RULE_ATTACK_CONFIRM_WINDOW_INVALID`. The strict judge has only
+checked player-target confirmation so far.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

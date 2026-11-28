@@ -1326,7 +1326,11 @@ def _resolve_inherited_unsuspend(context, before, command, source, pending):
     stack = next((item for item in state['battle'][seat].values()
         if physical in item['cards'][:-1]), None)
     usage = [state['turn'], seat, physical, pending['effect_id']]
-    if (seat != state['active'] or seat != pending['seat']
+    attack = state['attack']
+    off_turn_block = (attack is not None and attack['defender'] == seat
+        and attack['window'] == 'CONFIRM' and attack['block_used']
+        and stack is not None and attack['target_instance'] == stack['instance_id'])
+    if ((seat != state['active'] and not off_turn_block) or seat != pending['seat']
             or pending['id'] != command['args'].get('pending_id')
             or pending['field'] != 'inherited_text' or stack is None
             or stack['instance_id'] != pending['instance']
@@ -1348,6 +1352,9 @@ def _resolve_inherited_unsuspend(context, before, command, source, pending):
     if not choice:
         return expected, {'changed': False, 'processing': 'OPTIONAL_UNSUSPEND_DECLINED',
             'full_match_credit': 0}
+    if not stack['suspended']:
+        return expected, {'changed': False, 'processing': 'OPTIONAL_UNSUSPEND_SELECTED',
+            'prohibition': None, 'suspended_after': False, 'suspended_before': False}
     top = stack['cards'][-1]
     top_card = context.card(seat, _physical_number(top))
     if ('Veedramon' not in top_card.name or not stack['suspended']
@@ -1405,6 +1412,57 @@ def _resolve_ulforce_orientation(context, before, command, source, pending):
     seat, key = command['seat'], pending['source']
     stack = state['battle'][seat].get(key)
     usage = [state['turn'], seat, key, pending['effect_id']]
+    trigger = pending['trigger']
+    if trigger.get('kind') == 'RINA_REACTIVATED_WHEN_DIGIVOLVING':
+        attack = state['attack']
+        paid = state['battle'][seat].get(trigger.get('paid_source'))
+        if (seat != pending['seat'] or pending['id'] != command['args'].get('pending_id')
+                or pending['field'] != 'main_text' or stack is None
+                or stack['instance_id'] != pending['instance'] or stack['cards'][-1] != key
+                or _physical_number(key) != 'EX13-023'
+                or _EX13_023_ORIENTATION not in context.card(seat, 'EX13-023')
+                    .effect_text('main_text').splitlines()
+                or pending['usage'] != usage or usage in state['once_used']
+                or attack is None or attack['defender'] != seat
+                or attack['window'] != 'CONFIRM' or not attack['block_used']
+                or attack['target_instance'] != stack['instance_id']
+                or paid is None or not paid['suspended']
+                or paid['instance_id'] != trigger.get('paid_instance')
+                or _physical_number(trigger['paid_source']) != 'BT11-112'
+                or trigger != {'kind': 'RINA_REACTIVATED_WHEN_DIGIVOLVING',
+                    'parent_effect': 'BT11-112.suspend_reactivation',
+                    'parent_pending_id': trigger.get('parent_pending_id'),
+                    'paid_source': trigger['paid_source'],
+                    'paid_instance': paid['instance_id'], 'suspension_paid': True,
+                    'observed_instance': stack['instance_id'],
+                    'observed_source': key, 'current_source': key}):
+            raise RuntimeHalt('RULE_ULFORCE_REACTIVATED_ORIENTATION_MISMATCH')
+        if command['args'].get('choice') != key or not stack['suspended']:
+            raise RuntimeHalt('RULE_ULFORCE_REACTIVATED_ORIENTATION_TARGET_INVALID')
+        _reviewed_attack_statuses(context, state, seat, key, stack)
+        for owner in ('A', 'B'):
+            for observer in state['battle'][owner].values():
+                for index, physical in enumerate(observer['cards']):
+                    field = 'main_text' if index == len(observer['cards']) - 1 else 'inherited_text'
+                    text = context.card(owner, _physical_number(physical)).effect_text(field)
+                    for line in text.splitlines():
+                        clause = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
+                        if not re.search(r'\bwhen\b.*\bunsuspend\w*\b', clause, re.I):
+                            continue
+                        if ('[Your Turn]' in line and owner != state['active']
+                                or owner != seat
+                                and re.search(r'\byour\b[^,.]*\bDigimon\b', clause, re.I)
+                                and "opponent's Digimon" not in clause):
+                            continue
+                        raise RuntimeHalt('RULE_OFFTURN_UNSUSPEND_REACTION_UNREVIEWED: ' + physical)
+        expected = copy.deepcopy(before)
+        new = expected['state']
+        new['pending'] = [effect for effect in state['pending'] if effect['id'] != pending['id']]
+        new['once_used'] = sorted(state['once_used'] + [usage])
+        new['battle'][seat][key]['suspended'] = False
+        return expected, {'target': key, 'suspended_before': True,
+            'suspended_after': False, 'changed': True, 'prohibition': None,
+            'once_per_turn_consumed': True}
     if (seat != state['active'] or seat != pending['seat']
             or pending['id'] != command['args'].get('pending_id')
             or pending['field'] != 'main_text' or stack is None
@@ -1543,9 +1601,15 @@ def _resolve_rina_suspension(context, before, command, source, pending):
     trigger = pending['trigger']
     observed = state['battle'][seat].get(trigger.get('observed_source'))
     attack = state['attack']
-    if (seat != state['active'] or seat != pending['seat']
+    attack_window = (attack is not None and (
+        (seat == state['active'] and attack['window'] == 'COUNTER'
+         and attack['attacker_instance'] == trigger.get('observed_instance'))
+        or (seat == attack['defender'] and attack['window'] == 'CONFIRM'
+            and attack['block_used'] and attack['target_instance']
+            == trigger.get('observed_instance'))))
+    if (seat != pending['seat'] or not attack_window
             or pending['id'] != command['args'].get('pending_id')
-            or len(state['pending']) != 1 or pending['field'] != 'main_text'
+            or pending['field'] != 'main_text'
             or pending['usage'] != [] or tamer is None
             or tamer['instance_id'] != pending['instance']
             or context.card(seat, _physical_number(key)).number != 'BT11-112'
@@ -1557,16 +1621,53 @@ def _resolve_rina_suspension(context, before, command, source, pending):
                 'observed_instance': observed['instance_id'],
                 'observed_source': observed['cards'][-1],
                 'name_at_trigger': context.card(seat, _physical_number(observed['cards'][-1])).name,
-                'suspended_before': False, 'suspended_after': True}
-            or attack is None or attack['window'] != 'COUNTER'
-            or attack['attacker_instance'] != observed['instance_id']):
+                'suspended_before': False, 'suspended_after': True}):
         raise RuntimeHalt('RULE_RINA_SUSPENSION_PENDING_MISMATCH')
-    if command['args'].get('choice') is not None:
-        raise RuntimeHalt('RULE_RINA_PAID_CHOICE_UNREVIEWED')
+    choice = command['args'].get('choice')
     expected = copy.deepcopy(before)
-    expected['state']['pending'] = []
-    return expected, {'suspension_paid': False, 'activated_effect': None,
-        'processing': 'RINA_REACTIVATION_DECLINED', 'full_match_credit': 0}
+    new = expected['state']
+    new['pending'] = [effect for effect in state['pending'] if effect['id'] != pending['id']]
+    if choice is None:
+        return expected, {'suspension_paid': False, 'activated_effect': None,
+            'processing': 'RINA_REACTIVATION_DECLINED', 'full_match_credit': 0}
+    if (choice != 'EX13-023.orientation' or tamer['suspended'] or tamer['statuses']
+            or observed['cards'][-1] != trigger['observed_source']
+            or _physical_number(observed['cards'][-1]) != 'EX13-023'
+            or _EX13_023_ORIENTATION not in context.card(seat, 'EX13-023')
+                .effect_text('main_text').splitlines()):
+        raise RuntimeHalt('RULE_RINA_PAID_CHOICE_UNREVIEWED')
+    effect_usage = [state['turn'], seat, observed['cards'][-1], choice]
+    if effect_usage in state['once_used']:
+        raise RuntimeHalt('RULE_RINA_EFFECT_ALREADY_USED')
+    for owner in ('A', 'B'):
+        for observer in state['battle'][owner].values():
+            for index, physical in enumerate(observer['cards']):
+                field = 'main_text' if index == len(observer['cards']) - 1 else 'inherited_text'
+                text = context.card(owner, _physical_number(physical)).effect_text(field)
+                if re.search(r'when[^,.]*tamer[^,.]*suspend', text, re.I):
+                    raise RuntimeHalt('RULE_TAMER_SUSPENSION_OBSERVER_UNREVIEWED: ' + physical)
+    new['battle'][seat][key]['suspended'] = True
+    new['effect_sequence'] += 1
+    next_id = 'effect-' + str(new['effect_sequence'])
+    new['pending'].append({'id': next_id, 'seat': seat,
+        'source': observed['cards'][-1], 'effect_id': choice,
+        'field': 'main_text', 'instance': observed['instance_id'],
+        'depth': pending['depth'] + 1,
+        'trigger': {'kind': 'RINA_REACTIVATED_WHEN_DIGIVOLVING',
+            'parent_effect': 'BT11-112.suspend_reactivation',
+            'parent_pending_id': pending['id'], 'paid_source': key,
+            'paid_instance': tamer['instance_id'], 'suspension_paid': True,
+            'observed_instance': observed['instance_id'],
+            'observed_source': trigger['observed_source'],
+            'current_source': observed['cards'][-1]},
+        'usage': effect_usage})
+    return expected, {'suspension_paid': True, 'activated_effect': choice,
+        'activated_source': observed['cards'][-1], 'activated_pending_id': next_id,
+        'processing': 'RINA_WHEN_DIGIVOLVING_REACTIVATED', 'steps': [
+            {'operation': 'SUSPEND_TAMER_AS_COST', 'card': key, 'changed': True},
+            {'operation': 'ACTIVATE_WHEN_DIGIVOLVING_EFFECT',
+             'source': observed['cards'][-1], 'effect': choice,
+             'pending_id': next_id}], 'full_match_credit': 0}
 
 
 def _resolve_training_security(context, before, command, source, pending):
