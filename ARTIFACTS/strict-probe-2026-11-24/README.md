@@ -43,9 +43,12 @@ BT11-112 through EX13-022. Its On Play grant, the inherited EX13-002 egg on a
 different live stack, and EX13-022's restriction are queued in printed order.
 The selected egg effect is activated while its Digimon is already ready; it
 changes no orientation and leaves the restriction pending. The current record,
-`game-0000-after-egg-parallel.json`, passes that choice and pauses before Bot
-A's breeding promotion at command 86 with
-`RULE_PROMOTION_EFFECT_UNREVIEWED: A:EX13-017#3`.
+`game-0000-after-moving-search.json`, then passes Bot A's breeding promotion,
+queues and resolves EX13-017's printed [When Moving] search before the main
+phase, and pauses at command 89 before Bot A's attack. The judge reports
+`RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED: B:BT22-023#1`; its attack
+observer check needs review because that inherited effect belongs to an
+opposing stack that is not suspending on this attack declaration.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

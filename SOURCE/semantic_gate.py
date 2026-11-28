@@ -281,15 +281,31 @@ def _breeding_choice(context, before, command, source):
         for owner in ('A', 'B'):
             for key, stack in state['battle'][owner].items():
                 _reviewed_attack_statuses(context, state, owner, key, stack)
+        moving = None
         for index, card in enumerate(cards):
             field = 'main_text' if index == len(cards) - 1 else 'inherited_text'
-            if '[When Moving]' in context.card(seat, _physical_number(card)).effect_text(field):
-                raise RuntimeHalt('RULE_PROMOTION_EFFECT_UNREVIEWED: ' + card)
+            text = context.card(seat, _physical_number(card)).effect_text(field)
+            if '[When Moving]' in text:
+                if (index == len(cards) - 1 and _physical_number(card) == 'EX13-017'
+                        and text == _EX13_017_SEARCH):
+                    moving = card
+                else:
+                    raise RuntimeHalt('RULE_PROMOTION_EFFECT_UNREVIEWED: ' + card)
         new['entity_sequence'] += 1
         new['battle'][seat][top] = {'cards': list(cards), 'suspended': False,
             'statuses': {}, 'instance_id': 'entity-' + str(new['entity_sequence']),
             'played_turn': None, 'ready_since_turn': new['turn']}
         new['breeding'][seat] = []
+        if moving is not None:
+            new['effect_sequence'] += 1
+            new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+                'seat': seat, 'source': moving, 'effect_id': 'EX13-017.on_play_search',
+                'field': 'main_text', 'instance': new['battle'][seat][top]['instance_id'],
+                'depth': 0, 'trigger': {'kind': 'When Moving', 'card': moving},
+                'usage': []})
+            new['phase'] = 'BREEDING_MOVING_EFFECTS'
+            return expected, {'action': action, 'phase': new['phase'],
+                'full_match_credit': 0, 'rules_source': _source_at(source, _BREEDING_LOCATOR)}
     new['phase'] = 'MAIN'
     _queue_reviewed_phase(new, seat, 'Start of Your Main Phase',
                           _quiet_timing(context, new, seat, 'Start of Your Main Phase'))
