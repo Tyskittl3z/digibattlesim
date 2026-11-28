@@ -13,6 +13,7 @@ from effect_scheduler import queue_effects
 from match_preparation import _rules
 from printed_triggers import effect_body, effect_headers, trigger_lines
 from selected_contexts import require_selected_context
+from rules_evidence import versioned_locator
 
 
 RULE_LOCATOR = ('Comprehensive rules v4.3: 1-3-11-1; 3-4-5; 4-2-2; 6-5-1-2; '
@@ -229,7 +230,8 @@ def trusted_evolve_from_effect(runtime,seat,source_key,hand_key,route_index,root
         if choice not in rina_evolution_choices(runtime,seat):
             raise RuntimeHalt('RINA_EVOLUTION_CHOICE_INVALID')
         return _choose(runtime,seat,{**choice,'cost_reduction':2,
-            'rules':{**_rules(root,runtime.context),'locator':RULE_LOCATOR}},root,within_effect=True)
+            'rules':{**_rules(root,runtime.context),
+                'locator':versioned_locator(runtime.context,RULE_LOCATOR)}},root,within_effect=True)
     spec=OPTION_EVOLUTION_EFFECTS.get(effect)
     if spec is None:raise RuntimeHalt('OPTION_ACTIVE_BINDING_REQUIRED')
     source=validate_option_activation(runtime,seat,(effect,),source_zone=spec['source_zone'])
@@ -237,7 +239,8 @@ def trusted_evolve_from_effect(runtime,seat,source_key,hand_key,route_index,root
     if choice not in option_evolution_choices(runtime,seat,effect):
         raise RuntimeHalt('OPTION_EVOLUTION_CHOICE_INVALID')
     return _choose(runtime,seat,{**choice,'cost_reduction':spec['reduction'],
-        'rules':{**_rules(root,runtime.context),'locator':RULE_LOCATOR}},root,within_effect=True)
+        'rules':{**_rules(root,runtime.context),
+            'locator':versioned_locator(runtime.context,RULE_LOCATOR)}},root,within_effect=True)
 
 
 def choose_battle_evolution(runtime, seat, source_key, hand_key, route_index, root, *, cost_reduction=0):

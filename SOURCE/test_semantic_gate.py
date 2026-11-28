@@ -693,6 +693,103 @@ class SemanticGateTests(unittest.TestCase):
         self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
         self.assertEqual(runtime.snapshot(), before)
 
+    def test_effect_bound_evolution_cites_selected_manual_version(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-rina-draw.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        last = record['commands'][-1]
+        result = _apply(runtime, last['command'], last['seat'], last['args'], ROOT)
+        self.assertTrue(result['evolution']['rules_source']['locator']
+                        .startswith('Comprehensive rules v4.4:'))
+
+    def test_rina_followup_evolution_checks_reduction_draw_and_search_trigger(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-rina-draw.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {k: record['commands'][-1][k] for k in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertEqual(result['evolution']['cost_reduction'], 2)
+        self.assertEqual(result['evolution']['cost'], 0)
+        self.assertEqual(result['evolution']['triggered_effects'], ['P-138.on_play_search'])
+        self.assertEqual(trial.state.pending[-1]['effect_id'], 'P-138.on_play_search')
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
+    def test_promo_search_checks_maximal_printed_selection_and_bottom_order(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-rina-evolve.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {k: record['commands'][-1][k] for k in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertEqual(result['selected'], ['B:EX13-022#1'])
+        self.assertEqual([card.key for card in trial.state.zones['B']['deck'][:2]],
+                         ['B:LM-058#1', 'B:P-104#1'])
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
+        wrong = copy.deepcopy(command)
+        wrong['args']['choice']['selected'] = []
+        with self.assertRaisesRegex(RuntimeHalt, 'RULE_PROMO_SEARCH_SELECTION_INVALID'):
+            self.checked_trial(runtime, gate, wrong,
+                lambda candidate: self.fail('Engine ran before rule check'))
+
+    def test_ex13_return_fewest_checks_group_and_trashes_stack_sources(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-promo-search.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {k: record['commands'][-1][k] for k in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertEqual(result['returned'], ['A:EX13-022#1'])
+        self.assertEqual(result['trashed_sources'],
+                         ['A:EX13-002#3', 'A:EX1-013#3', 'A:EX13-019#2'])
+        self.assertEqual(trial.state.zones['A']['deck'][0].key, 'A:EX13-022#1')
+        self.assertEqual(trial.state.phase, 'END_OF_TURN')
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
+    def test_turn_end_expires_reviewed_grant_after_source_leaves_play(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-ulforce-return.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {k: record['commands'][-1][k] for k in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'FINISH_TURN', 'B', command['args'], ROOT))
+        self.assertEqual(result['next_controller'], 'A')
+        self.assertEqual(trial.state.battle['B']['B:P-138#2'].statuses, {})
+        self.assertEqual(receipt['checker'], 'FINISH_TURN')
+        self.assertEqual(runtime.snapshot(), before)
+
     def test_encountered_blocker_evade_grant_checks_target_and_expiry(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
         record = json.loads((path / 'game-0000-after-child-gap.json').read_bytes())

@@ -42,6 +42,9 @@ _EX13_023_ORIENTATION = ('[On Play] [When Digivolving] [When Attacking] [Once Pe
     '1 of your Digimon may change orientation.')
 _EX13_023_RETURN = ("[On Play] [When Digivolving] You may return all of your opponent's "
     'Digimon with the fewest digivolution cards to the bottom of the deck.')
+_P_138_SEARCH = ('[On Play] [When Digivolving] Reveal the top 3 cards of your deck. '
+    'Add 1 Digimon card with [Veedramon] in its name and 1 blue Tamer card among them '
+    'to the hand. Return the rest to the bottom of the deck.')
 _BT11_112_ON_PLAY = ('[On Play] Until the end of your opponent\'s turn, 1 of your '
     'Digimon with [Veemon] or [Veedramon] in its name gains ＜Blocker＞ and ＜Evade＞.')
 _EX13_002_EGG = ('[Your Turn] [Once Per Turn] When any of your blue Tamers are played, '
@@ -399,6 +402,19 @@ def _finish_turn(context, before, command, source):
         return expected, {'phase': 'MAIN', 'memory_before': state['memory'],
             'memory_after': state['memory'], 'turn_postponed': True,
             'rules_source': rules, 'full_match_credit': 0}
+    for owner in ('A', 'B'):
+        for stack in new['battle'][owner].values():
+            grants = stack['statuses'].get('effect_grants', [])
+            if not grants:
+                continue
+            retained = [grant for grant in grants
+                if not (grant['expires']['turn'] < state['turn']
+                    or (grant['expires']['turn'] == state['turn']
+                        and grant['expires']['controller'] == seat))]
+            if retained:
+                stack['statuses']['effect_grants'] = retained
+            else:
+                stack['statuses'].pop('effect_grants')
     new['active'] = 'B' if seat == 'A' else 'A'
     new['memory'] = -state['memory']
     new['turn'] += 1
@@ -533,6 +549,12 @@ def _resolve_pending(context, before, command, source):
         return _resolve_inherited_unsuspend(context, before, command, source, pending)
     if pending['effect_id'] == 'EX13-069.unsuspend_draw':
         return _resolve_rina_draw(context, before, command, source, pending)
+    if pending['effect_id'] == 'EX13-069.unsuspend_evolve':
+        return _resolve_rina_evolution(context, before, command, source, pending)
+    if pending['effect_id'] == 'P-138.on_play_search':
+        return _resolve_promo_search(context, before, command, source, pending)
+    if pending['effect_id'] == 'EX13-023.return_fewest':
+        return _resolve_ulforce_return(context, before, command, source, pending)
     if pending['effect_id'] != 'EX13-017.on_play_search':
         raise RuntimeHalt('RULE_EFFECT_CHECK_NOT_INSTALLED: ' + pending['effect_id'])
     if (len(state['pending']) != 1 or state['attack'] is not None or state['resolving_option'] is not None
@@ -946,6 +968,241 @@ def _resolve_ulforce_restriction(context, before, command, source, pending):
     return expected, {'target': choice, 'grant': grant,
         'processing': 'RESTRICTION_APPLIED', 'once_per_turn_consumed': True,
         'full_match_credit': 0}
+
+
+def _resolve_ulforce_return(context, before, command, source, pending):
+    state = before['state']
+    seat, key = command['seat'], pending['source']
+    owner = 'B' if seat == 'A' else 'A'
+    source_stack = state['battle'][seat].get(key)
+    if (seat != state['active'] or seat != pending['seat']
+            or pending['id'] != command['args'].get('pending_id')
+            or pending['field'] != 'main_text' or pending['usage'] != []
+            or source_stack is None or source_stack['instance_id'] != pending['instance']
+            or source_stack['cards'][-1] != key or _physical_number(key) != 'EX13-023'
+            or _EX13_023_RETURN not in context.card(seat, 'EX13-023')
+                .effect_text('main_text').splitlines()
+            or pending['trigger'].get('kind') != 'When Digivolving'
+            or pending['trigger'].get('card') != key):
+        raise RuntimeHalt('RULE_ULFORCE_RETURN_PENDING_MISMATCH')
+    choice = command['args'].get('choice')
+    if type(choice) is bool:
+        active, order = choice, None
+    elif (isinstance(choice, dict) and set(choice) == {'activate', 'bottom_order'}
+            and choice['activate'] is True):
+        active, order = True, choice['bottom_order']
+    else:
+        raise RuntimeHalt('RULE_ULFORCE_RETURN_CHOICE_INVALID')
+    expected = copy.deepcopy(before)
+    new = expected['state']
+    new['pending'] = [item for item in state['pending'] if item['id'] != pending['id']]
+    if not active:
+        if not new['pending'] and new['memory'] < 0:
+            new['phase'] = 'END_OF_TURN'
+        return expected, {'processing': 'OPTIONAL_RETURN_DECLINED', 'returned': [],
+            'trashed_sources': [], 'full_match_credit': 0}
+    digimon = [(target, stack) for target, stack in state['battle'][owner].items()
+        if context.card(owner, _physical_number(stack['cards'][-1])).kind == 'Digimon']
+    minimum = min((len(stack['cards']) - 1 for _, stack in digimon), default=None)
+    targets = [(target, stack) for target, stack in digimon
+               if len(stack['cards']) - 1 == minimum]
+    keys = [target for target, _ in targets]
+    if order is None:
+        if len(targets) > 1:
+            raise RuntimeHalt('RULE_ULFORCE_RETURN_ORDER_REQUIRED')
+        order = list(keys)
+    elif (not isinstance(order, list) or len(order) != len(keys)
+            or len(set(order)) != len(order) or set(order) != set(keys)):
+        raise RuntimeHalt('RULE_ULFORCE_RETURN_ORDER_INVALID')
+    for target, stack in targets:
+        _reviewed_attack_statuses(context, state, owner, target, stack)
+        for index, physical in enumerate(stack['cards']):
+            field = 'main_text' if index == len(stack['cards']) - 1 else 'inherited_text'
+            text = context.card(owner, _physical_number(physical)).effect_text(field)
+            if re.search(r'would leave|doesn.t leave|can.t.*return|cannot.*return', text, re.I):
+                raise RuntimeHalt('RULE_ULFORCE_RETURN_REPLACEMENT_UNREVIEWED: ' + physical)
+    returned, trashed, steps = [], [], []
+    for target, stack in targets:
+        new['battle'][owner].pop(target)
+        top, sources = stack['cards'][-1], stack['cards'][:-1]
+        returned.append(top)
+        trashed.extend(sources)
+        new['zones'][owner]['trash'].extend(sources)
+        steps.append({'operation': 'RETURN_DIGIMON_TO_DECK_BOTTOM',
+            'owner': owner, 'card': top, 'trashed_sources': sources})
+    new['zones'][owner]['deck'][:0] = order
+    if not new['pending'] and new['memory'] < 0:
+        new['phase'] = 'END_OF_TURN'
+    return expected, {'processing': 'RETURNED_FEWEST_SOURCE_DIGIMON' if targets
+        else 'NO_ELIGIBLE_TARGET', 'returned': returned,
+        'trashed_sources': trashed, 'steps': steps, 'full_match_credit': 0,
+        'bottom_order': order, 'bottom_order_controller': seat,
+        'bottom_order_convention': 'first element is bottommost'}
+
+
+def _resolve_promo_search(context, before, command, source, pending):
+    state = before['state']
+    seat, key = command['seat'], pending['source']
+    stack = state['battle'][seat].get(key)
+    if (seat != pending['seat'] or pending['id'] != command['args'].get('pending_id')
+            or pending['field'] != 'main_text' or pending['usage'] != []
+            or stack is None or stack['instance_id'] != pending['instance']
+            or stack['cards'][-1] != key or _physical_number(key) != 'P-138'
+            or context.card(seat, 'P-138').effect_text('main_text') != _P_138_SEARCH
+            or pending['trigger'].get('kind') != 'When Digivolving'
+            or pending['trigger'].get('card') != key):
+        raise RuntimeHalt('RULE_PROMO_SEARCH_PENDING_MISMATCH')
+    choice = command['args'].get('choice')
+    if not isinstance(choice, dict) or set(choice) != {'selected', 'bottom_order'}:
+        raise RuntimeHalt('RULE_PROMO_SEARCH_SELECTION_INVALID')
+    selected, bottom = choice['selected'], choice['bottom_order']
+    if (not isinstance(selected, list) or not isinstance(bottom, list)
+            or any(not isinstance(item, str) for item in selected + bottom)):
+        raise RuntimeHalt('RULE_PROMO_SEARCH_SELECTION_INVALID')
+    deck = state['zones'][seat]['deck']
+    revealed = list(reversed(deck[-3:]))
+    digimon = [item for item in revealed if
+        context.card(seat, _physical_number(item)).kind == 'Digimon'
+        and 'Veedramon' in context.card(seat, _physical_number(item)).name]
+    tamers = [item for item in revealed if
+        context.card(seat, _physical_number(item)).kind == 'Tamer'
+        and 'Blue' in context.card(seat, _physical_number(item)).to_dict()['colors']]
+    if (len(selected) != bool(digimon) + bool(tamers)
+            or len(set(selected)) != len(selected)
+            or sum(item in digimon for item in selected) != bool(digimon)
+            or sum(item in tamers for item in selected) != bool(tamers)
+            or len(bottom) != len(revealed) - len(selected)
+            or set(bottom) != set(revealed) - set(selected)
+            or len(set(bottom)) != len(bottom)):
+        raise RuntimeHalt('RULE_PROMO_SEARCH_SELECTION_INVALID')
+    expected = copy.deepcopy(before)
+    new = expected['state']
+    new['pending'] = [item for item in state['pending'] if item['id'] != pending['id']]
+    new_deck = new['zones'][seat]['deck']
+    if revealed:
+        del new_deck[-len(revealed):]
+    new['zones'][seat]['hand'].extend(selected)
+    new_deck[:0] = bottom
+    if not new['pending'] and new['memory'] < 0:
+        new['phase'] = 'END_OF_TURN'
+    return expected, {'revealed': revealed, 'selected': selected,
+        'bottom_order': bottom, 'bottom_order_convention': 'first element is bottommost',
+        'status': 'EXPERIMENTAL'}
+
+
+def _resolve_rina_evolution(context, before, command, source, pending):
+    state = before['state']
+    seat, key = command['seat'], pending['source']
+    tamer = state['battle'][seat].get(key)
+    trigger = pending['trigger']
+    if (seat != state['active'] or seat != pending['seat']
+            or pending['id'] != command['args'].get('pending_id')
+            or pending['field'] != 'main_text' or pending['usage'] != []
+            or tamer is None or tamer['instance_id'] != pending['instance']
+            or not tamer['suspended'] or _physical_number(key) != 'EX13-069'
+            or _EX13_069_UNSUSPEND not in context.card(seat, 'EX13-069')
+                .effect_text('main_text').splitlines()
+            or trigger.get('kind') != 'RINA_AFTER_DRAW'
+            or trigger.get('parent_effect') != 'EX13-069.unsuspend_draw'
+            or trigger.get('paid_source') != key
+            or trigger.get('paid_instance') != tamer['instance_id']
+            or trigger.get('suspension_paid') is not True
+            or trigger.get('draw_completed') is not True
+            or state['phase'] != 'MAIN'):
+        raise RuntimeHalt('RULE_RINA_EVOLUTION_PENDING_MISMATCH')
+    choice = command['args'].get('choice')
+    expected = copy.deepcopy(before)
+    new = expected['state']
+    new['pending'] = [item for item in state['pending'] if item['id'] != pending['id']]
+    if choice is None:
+        if not new['pending'] and new['memory'] < 0:
+            new['phase'] = 'END_OF_TURN'
+        return expected, {'evolution': None, 'processing': 'AFTER_DRAW_EVOLUTION_COMPLETE',
+            'full_match_credit': 0}
+    if not isinstance(choice, dict) or set(choice) != {'source_key', 'hand_key', 'route_index'}:
+        raise RuntimeHalt('RULE_RINA_EVOLUTION_CHOICE_INVALID')
+    source_key, target, index = (choice[field] for field in ('source_key', 'hand_key', 'route_index'))
+    stack = state['battle'][seat].get(source_key)
+    if stack is None or target not in state['zones'][seat]['hand']:
+        raise RuntimeHalt('RULE_RINA_EVOLUTION_SOURCE_MISSING')
+    _reviewed_attack_statuses(context, state, seat, source_key, stack)
+    base = stack['cards'][-1]
+    base_card = context.card(seat, _physical_number(base)).to_dict()
+    card = context.card(seat, _physical_number(target))
+    definition = card.to_dict()
+    if (base_card['type'] != 'Digimon' or card.number != 'P-138'
+            or card.kind != 'Digimon' or 'Veedramon' not in card.name
+            or card.effect_text('main_text') != _P_138_SEARCH):
+        raise RuntimeHalt('RULE_RINA_EVOLUTION_CARD_UNREVIEWED')
+    routes = []
+    for condition in definition['normal_digivolution'].values():
+        match = re.fullmatch(r'((?:Red|Blue|Yellow|Green|Black|Purple|White)\s+)'
+            r'(\d+) from Lv\.(\d+)', condition)
+        if match is None:
+            raise RuntimeHalt('RULE_RINA_EVOLUTION_ROUTE_UNREVIEWED')
+        color, base_cost, level = match.groups()
+        if base_card['level'] == int(level) and color.strip() in base_card['colors']:
+            routes.append({'basis': 'PRINTED_NORMAL', 'cost': int(base_cost),
+                'definition_sha256': card.definition_sha256,
+                'printed_condition': condition,
+                'status': 'PRINTED_CANDIDATE_NOT_FULL_ACTION_LEGALITY'})
+    if definition['special_conditions']:
+        raise RuntimeHalt('RULE_RINA_SPECIAL_ROUTE_UNREVIEWED')
+    routes.sort(key=lambda route: (route['cost'], route['basis'], route['printed_condition']))
+    if type(index) is not int or not 0 <= index < len(routes):
+        raise RuntimeHalt('RULE_RINA_EVOLUTION_ROUTE_INVALID')
+    route = routes[index]
+    cost = max(0, route['cost'] - 2)
+    if cost > state['memory'] + 10:
+        raise RuntimeHalt('RULE_RINA_EVOLUTION_COST_UNPAYABLE')
+    for owner in ('A', 'B'):
+        for observer_key, observer in state['battle'][owner].items():
+            _reviewed_attack_statuses(context, state, owner, observer_key, observer)
+            for physical in observer['cards']:
+                text = context.card(owner, _physical_number(physical)).effect_text('main_text')
+                for line in text.splitlines():
+                    body = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
+                    if body.startswith('When ') and re.search(r'\bdigivolv(?:e|es|ed|ing)\b|\bdraw(?:s|n)?\b', body, re.I):
+                        raise RuntimeHalt('RULE_RINA_EVOLUTION_OBSERVER_UNREVIEWED: ' + physical)
+    new['memory'] -= cost
+    new['zones'][seat]['hand'].remove(target)
+    evolved = new['battle'][seat].pop(source_key)
+    evolved['cards'].append(target)
+    new['battle'][seat][target] = evolved
+    deck = new['zones'][seat]['deck']
+    drawn = deck.pop() if deck else None
+    if drawn is not None:
+        new['zones'][seat]['hand'].append(drawn)
+    new['effect_sequence'] += 1
+    new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+        'seat': seat, 'source': target, 'effect_id': 'P-138.on_play_search',
+        'field': 'main_text', 'instance': evolved['instance_id'],
+        'depth': pending['depth'] + 1,
+        'trigger': {'kind': 'When Digivolving', 'card': target,
+                    'previous_top': source_key}, 'usage': []})
+    sources = []
+    for physical in (base, target):
+        official = context.card(seat, _physical_number(physical)).to_dict()['official_source']
+        sources.append({'url': official['url'], 'sha256': official['sha256'],
+            'locator': '#' + _physical_number(physical)
+                + ' printed identity, evolution conditions and active effect text'})
+    evolution = {'source_key': source_key, 'hand_key': target, 'route_index': index,
+        'route': route, 'cost': cost, 'cost_reduction': 2,
+        'memory_after': new['memory'], 'drew': drawn is not None, 'drawn_card': drawn,
+        'rules_source': _source_at(source, _BATTLE_EVOLUTION_LOCATOR),
+        'card_sources': sources, 'scope_context_id': context.matchup_id,
+        'triggered_effects': ['P-138.on_play_search'], 'steps': [
+            {'operation': 'DECLARE_DIGIVOLUTION', 'source': source_key,
+             'target': target, 'route_index': index, 'route': route},
+            {'operation': 'PAY_DIGIVOLUTION_COST', 'cost': cost,
+             'memory_before': state['memory'], 'memory_after': new['memory']},
+            {'operation': 'STACK_DIGIMON', 'previous_top': source_key,
+             'new_top': target, 'instance': evolved['instance_id']},
+            {'operation': 'EVOLUTION_DRAW', 'card': drawn},
+            {'operation': 'TRIGGER_WHEN_DIGIVOLVING',
+             'effects': ['P-138.on_play_search']}], 'full_match_credit': 0}
+    return expected, {'evolution': evolution,
+        'processing': 'AFTER_DRAW_EVOLUTION_COMPLETE', 'full_match_credit': 0}
 
 
 def _resolve_rina_draw(context, before, command, source, pending):
@@ -1429,10 +1686,10 @@ def _reviewed_attack_statuses(context, state, owner, key, stack):
             raise RuntimeHalt('RULE_ATTACK_STATUS_UNREVIEWED: ' + key)
         source_stack = next((item for item in state['battle'][controller].values()
             if source_key in item['cards']), None)
-        if source_stack is None:
-            raise RuntimeHalt('RULE_ATTACK_STATUS_UNREVIEWED: ' + key)
         card = context.card(controller, _physical_number(source_key))
         created = grant.get('created_turn')
+        source_instance = (source_stack['instance_id'] if source_stack is not None
+            else grant.get('source_instance'))
         if card.number == 'BT11-112' and owner == controller:
             expected_effect = {'keywords': ['Blocker', 'Evade']}
             source_kind = 'Tamer'
@@ -1443,11 +1700,12 @@ def _reviewed_attack_statuses(context, state, owner, key, stack):
             text_ok = _EX13_022_OBSERVER in card.effect_text('main_text').splitlines()
         else:
             raise RuntimeHalt('RULE_ATTACK_STATUS_UNREVIEWED: ' + key)
-        if (not isinstance(created, int)
+        if (not isinstance(created, int) or not isinstance(source_instance, str)
+                or not re.fullmatch(r'entity-[1-9][0-9]*', source_instance)
                 or created > state['turn'] or state['turn'] > created + 1
                 or not text_ok
                 or grant != {'controller': controller, 'source': source_key,
-                    'source_instance': source_stack['instance_id'], 'source_field': 'main_text',
+                    'source_instance': source_instance, 'source_field': 'main_text',
                     'source_kind': source_kind, 'source_definition_sha256': card.definition_sha256,
                     'source_text_sha256': hashlib.sha256(card.effect_text('main_text').encode()).hexdigest(),
                     'target': target_key, 'target_owner': owner, 'target_instance': stack['instance_id'],

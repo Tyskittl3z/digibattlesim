@@ -29,7 +29,8 @@ with the recorded grants, a second breeding promotion, EX13-069's conditional
 memory gain, BT22-023's printed return of a standalone Digimon,
 EX13-023's two digivolution triggers and selected orientation change,
 BT22-023's inherited unsuspend, and EX13-069's suspended-Tamer draw are also
-checked. An unsupported printed
+checked. The selected reduced-cost follow-up digivolution, P-138 search,
+EX13-023 return, and turn-end grant expiry are checked. An unsupported printed
 route, unknown relevant status or trigger, or other uncovered action pauses the game.
 These checks are reusable across imported matchups. Card-specific rule
 checks can be added to `SemanticGate` as encountered mechanics are reviewed;

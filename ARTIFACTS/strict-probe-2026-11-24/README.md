@@ -33,7 +33,11 @@ EX13-017 to the bottom of A's deck. The latest record,
 subsequent records check Bot B's EX13-023 digivolution, its orientation change,
 BT22-023's inherited unsuspend, the inherited memory gain, and EX13-069's
 Tamer suspension and draw. The latest record, `game-0000-after-rina-draw.json`,
-pauses before EX13-069's follow-up digivolution at command 60.
+then check EX13-069's reduced-cost follow-up digivolution, P-138's printed
+search, EX13-023's return of the opponent's fewest-source stack, and the
+expiry of a temporary suspension restriction at turn end. The latest record,
+`game-0000-after-grant-expiry.json`, pauses before Bot A's breeding
+digivolution at command 68.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
