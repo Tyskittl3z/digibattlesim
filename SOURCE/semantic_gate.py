@@ -1801,14 +1801,22 @@ def _declare_attack(context, before, command, source):
                 text = context.card(owner, _physical_number(physical)).effect_text(field)
                 known_suspension = (_physical_number(physical) == 'BT11-112'
                     and field == 'main_text' and _BT11_112_SUSPEND in text.splitlines())
-                known_unsuspend_cost = (_physical_number(physical) == 'EX13-069'
-                    and field == 'main_text' and _EX13_069_UNSUSPEND in text.splitlines())
-                if ('suspend' in text.lower().replace('unsuspend', '')
-                        and not (known_suspension or known_unsuspend_cost)):
-                    raise RuntimeHalt('RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED: ' + physical)
+                for line in text.splitlines():
+                    trigger = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
+                    if not re.search(r'\bwhen\b.*\bsuspend\w*\b', trigger, re.I):
+                        continue
+                    if 'unsuspend' in trigger.lower():
+                        continue
+                    if ('this Digimon' in trigger and other_key != key
+                            or owner != seat and 'your Digimon' in trigger
+                            and "opponent's Digimon" not in trigger):
+                        continue
+                    if not known_suspension:
+                        raise RuntimeHalt('RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED: ' + physical)
                 if known_suspension and owner == seat and 'Veedramon' in context.card(seat, _physical_number(top)).name:
                     suspension_observers.append((physical, other_stack['instance_id']))
-                if other_key != key and ('[When Attacking]' in text or 'when any of your digimon attacks' in text.lower()):
+                if (other_key != key and owner == seat
+                        and 'when any of your digimon attacks' in text.lower()):
                     raise RuntimeHalt('RULE_ATTACK_OBSERVER_UNREVIEWED: ' + physical)
                 if other_key == key and physical != top and '[When Attacking]' in text:
                     raise RuntimeHalt('RULE_ATTACK_INHERITED_EFFECT_UNREVIEWED: ' + physical)
@@ -1864,8 +1872,76 @@ def _attack_decline(context, before, command, source):
             or attack is None or attack['window'] != required
             or command['seat'] != attack['defender'] or state['active'] != attack['controller']):
         raise RuntimeHalt('RULE_ATTACK_CHOICE_WINDOW_INVALID: ' + kind)
-    if command['args'].get('card') is not None:
-        raise RuntimeHalt('RULE_ATTACK_CHOICE_CARD_UNREVIEWED: ' + kind)
+    blocker = command['args'].get('card')
+    if blocker is not None:
+        if kind != 'BLOCK_CHOICE' or not isinstance(blocker, str):
+            raise RuntimeHalt('RULE_ATTACK_CHOICE_CARD_UNREVIEWED: ' + kind)
+        seat = command['seat']
+        stack = state['battle'][seat].get(blocker)
+        if stack is None or stack['suspended'] or stack['statuses'].get('cannot_suspend'):
+            raise RuntimeHalt('RULE_BLOCKER_NOT_READY')
+        _reviewed_attack_statuses(context, state, seat, blocker, stack)
+        top = stack['cards'][-1]
+        definition = context.card(seat, _physical_number(top))
+        if definition.kind != 'Digimon':
+            raise RuntimeHalt('RULE_BLOCKER_NOT_DIGIMON')
+        grants = stack['statuses'].get('effect_grants', [])
+        has_grant = any('Blocker' in grant['effect'].get('keywords', [])
+            and state['turn'] <= grant['expires']['turn'] for grant in grants)
+        printed = ('＜Blocker＞ ＜Evade＞' in definition.effect_text('main_text').splitlines()
+            and definition.number == 'EX13-023')
+        if not (has_grant or printed):
+            raise RuntimeHalt('RULE_BLOCKER_KEYWORD_MISSING')
+        reactions = []
+        for index, physical in enumerate(stack['cards']):
+            field = 'main_text' if index == len(stack['cards']) - 1 else 'inherited_text'
+            text = context.card(seat, _physical_number(physical)).effect_text(field)
+            for line in text.splitlines():
+                trigger = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
+                if not re.search(r'\bwhen\b.*\bsuspend\w*\b', trigger, re.I):
+                    continue
+                if 'unsuspend' in trigger.lower():
+                    continue
+                if (field == 'inherited_text' and _physical_number(physical) == 'BT22-023'
+                        and text == _BT22_023_INHERIT and 'Veedramon' in definition.name):
+                    effect = 'BT22-023.inherited_unsuspend'
+                    usage = [state['turn'], seat, physical, effect]
+                    if usage not in state['once_used']:
+                        reactions.append((physical, field, stack['instance_id'], effect,
+                            usage, {'kind': 'ORIENTATION_CHANGED', 'entity': top,
+                                'suspended_before': False, 'suspended_after': True,
+                                'name_at_trigger': definition.name, 'phase': state['phase']}))
+                else:
+                    raise RuntimeHalt('RULE_BLOCK_SUSPENSION_EFFECT_UNREVIEWED: ' + physical)
+        for key, observer in state['battle'][seat].items():
+            if key == blocker:
+                continue
+            for index, physical in enumerate(observer['cards']):
+                field = 'main_text' if index == len(observer['cards']) - 1 else 'inherited_text'
+                text = context.card(seat, _physical_number(physical)).effect_text(field)
+                if (_physical_number(physical) == 'BT11-112' and field == 'main_text'
+                        and _BT11_112_SUSPEND in text.splitlines()
+                        and 'Veedramon' in definition.name):
+                    reactions.append((physical, field, observer['instance_id'],
+                        'BT11-112.suspend_reactivation', [],
+                        {'kind': 'DIGIMON_SUSPENDED', 'observed_instance': stack['instance_id'],
+                         'observed_source': top, 'name_at_trigger': definition.name,
+                         'suspended_before': False, 'suspended_after': True}))
+                elif 'when one of your digimon' in text.lower() and 'becomes suspended' in text.lower():
+                    raise RuntimeHalt('RULE_BLOCK_OBSERVER_UNREVIEWED: ' + physical)
+        expected = copy.deepcopy(before)
+        new = expected['state']
+        new['battle'][seat][blocker]['suspended'] = True
+        new['attack'].update({'target': blocker, 'target_instance': stack['instance_id'],
+                              'block_used': True, 'window': 'CONFIRM'})
+        for physical, field, instance, effect, usage, trigger in reactions:
+            new['effect_sequence'] += 1
+            new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+                'seat': seat, 'source': physical, 'effect_id': effect,
+                'field': field, 'instance': instance, 'depth': 0,
+                'trigger': trigger, 'usage': usage})
+        return expected, {'choice': 'BLOCK_WITH_DIGIMON', 'blocker': blocker,
+            'window': 'CONFIRM', 'target': blocker, 'suspended': True}
     expected = copy.deepcopy(before)
     if kind == 'COUNTER_CHOICE':
         expected['state']['attack']['window'] = 'BLOCK'

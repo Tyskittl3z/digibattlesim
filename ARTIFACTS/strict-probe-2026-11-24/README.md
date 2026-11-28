@@ -43,12 +43,15 @@ BT11-112 through EX13-022. Its On Play grant, the inherited EX13-002 egg on a
 different live stack, and EX13-022's restriction are queued in printed order.
 The selected egg effect is activated while its Digimon is already ready; it
 changes no orientation and leaves the restriction pending. The current record,
-`game-0000-after-moving-search.json`, then passes Bot A's breeding promotion,
+`game-0000-after-block.json`, then passes Bot A's breeding promotion,
 queues and resolves EX13-017's printed [When Moving] search before the main
-phase, and pauses at command 89 before Bot A's attack. The judge reports
-`RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED: B:BT22-023#1`; its attack
-observer check needs review because that inherited effect belongs to an
-opposing stack that is not suspending on this attack declaration.
+phase, and checks Bot A's attack declaration. The attack observer check now
+distinguishes Bot B's inactive self-suspension effect from a trigger on Bot A's
+attacker. Bot B blocks with EX13-023 using its active Blocker grant; the block
+queues BT22-023's inherited unsuspend and BT11-112's Tamer suspension reaction.
+The current pause is command 92 at `RULE_RINA_SUSPENSION_PENDING_MISMATCH`:
+Bot B selected BT11-112's paid reaction during Bot A's attack, alongside the
+other pending effect. That off-turn pending group needs strict review.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

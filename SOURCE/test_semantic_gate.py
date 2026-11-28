@@ -972,6 +972,49 @@ class SemanticGateTests(unittest.TestCase):
         self.assertEqual(receipt['checker'], 'BREEDING_CHOICE')
         self.assertEqual(runtime.snapshot(), before)
 
+    def test_attack_ignores_opponents_self_suspension_effect(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-moving-search.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'DECLARE_ATTACK', 'A', command['args'], ROOT))
+        self.assertEqual(result['window'], 'COUNTER')
+        self.assertTrue(trial.state.battle['A']['A:EX13-017#3'].suspended)
+        self.assertEqual(trial.state.pending, [])
+        self.assertEqual(receipt['checker'], 'DECLARE_ATTACK')
+        self.assertEqual(runtime.snapshot(), before)
+
+    def test_block_uses_active_grant_and_queues_suspension_reactions(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-attack-scope.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'BLOCK_CHOICE', 'B', command['args'], ROOT))
+        self.assertEqual(result['choice'], 'BLOCK_WITH_DIGIMON')
+        self.assertEqual(trial.state.attack['target'], 'B:EX13-023#2')
+        self.assertTrue(trial.state.battle['B']['B:EX13-023#2'].suspended)
+        self.assertEqual([effect['effect_id'] for effect in trial.state.pending],
+                         ['BT22-023.inherited_unsuspend',
+                          'BT11-112.suspend_reactivation'])
+        self.assertEqual(receipt['checker'], 'BLOCK_CHOICE')
+        self.assertEqual(runtime.snapshot(), before)
+
     def test_encountered_memory_reactions_each_gain_one_and_consume_once(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
         record = json.loads((path / 'game-0000-after-egg.json').read_bytes())
