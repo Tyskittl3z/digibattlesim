@@ -1146,7 +1146,7 @@ class SemanticGateTests(unittest.TestCase):
 
     def test_orientation_can_suspend_another_ready_digimon(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
-        record = json.loads((path / 'game-0000-after-promo-search.json').read_bytes())
+        record = json.loads((path / 'game-0000-after-main-promo-search.json').read_bytes())
         context = load_context_file(path / 'context.json')
         runtime = ContextRuntime(context, record['seed'], record['first'],
             build_selected_registry(context, ROOT), allow_experimental=True)
