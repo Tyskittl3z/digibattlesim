@@ -1483,7 +1483,64 @@ def _resolve_ulforce_orientation(context, before, command, source, pending):
         raise RuntimeHalt('RULE_ULFORCE_ORIENTATION_PENDING_MISMATCH')
     choice = command['args'].get('choice')
     if choice != key:
-        raise RuntimeHalt('RULE_ULFORCE_ORIENTATION_CHOICE_UNREVIEWED')
+        target = state['battle'][seat].get(choice) if isinstance(choice, str) else None
+        if (target is None or target['suspended'] or target['statuses']
+                or context.card(seat, _physical_number(target['cards'][-1])).kind != 'Digimon'):
+            raise RuntimeHalt('RULE_ULFORCE_ORIENTATION_CHOICE_UNREVIEWED')
+        target_top = target['cards'][-1]
+        target_card = context.card(seat, _physical_number(target_top))
+        inherited = [physical for physical in target['cards'][:-1]
+            if 'suspend' in context.card(seat, _physical_number(physical))
+                .effect_text('inherited_text').lower().replace('unsuspend', '')]
+        if (len(inherited) != 1 or _physical_number(inherited[0]) != 'BT22-023'
+                or context.card(seat, 'BT22-023').effect_text('inherited_text') != _BT22_023_INHERIT
+                or 'Veedramon' not in target_card.name):
+            raise RuntimeHalt('RULE_ULFORCE_TARGET_SUSPENSION_UNREVIEWED')
+        rina = []
+        for other_key, observer in state['battle'][seat].items():
+            if other_key == choice:
+                continue
+            physical = observer['cards'][-1]
+            text = context.card(seat, _physical_number(physical)).effect_text('main_text')
+            if 'becomes suspended' not in text:
+                continue
+            if (_physical_number(physical) != 'BT11-112'
+                    or _BT11_112_SUSPEND not in text.splitlines()):
+                raise RuntimeHalt('RULE_ULFORCE_SUSPENSION_OBSERVER_UNREVIEWED: ' + physical)
+            rina.append((physical, observer['instance_id']))
+        expected = copy.deepcopy(before)
+        new = expected['state']
+        new['pending'] = [item for item in state['pending'] if item['id'] != pending['id']]
+        new['once_used'] = sorted(state['once_used'] + [usage])
+        new['battle'][seat][choice]['suspended'] = True
+        effect = 'BT22-023.inherited_unsuspend'
+        child_usage = [state['turn'], seat, inherited[0], effect]
+        if child_usage not in state['once_used']:
+            new['effect_sequence'] += 1
+            new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+                'seat': seat, 'source': inherited[0], 'effect_id': effect,
+                'field': 'inherited_text', 'instance': target['instance_id'],
+                'depth': pending['depth'] + 1,
+                'trigger': {'kind': 'ORIENTATION_CHANGED', 'entity': target_top,
+                    'name_at_trigger': target_card.name, 'phase': state['phase'],
+                    'suspended_before': False, 'suspended_after': True},
+                'usage': child_usage})
+        for physical, instance in rina:
+            new['effect_sequence'] += 1
+            new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+                'seat': seat, 'source': physical,
+                'effect_id': 'BT11-112.suspend_reactivation',
+                'field': 'main_text', 'instance': instance,
+                'depth': pending['depth'] + 1,
+                'trigger': {'kind': 'DIGIMON_SUSPENDED',
+                    'observed_instance': target['instance_id'],
+                    'observed_source': target_top,
+                    'name_at_trigger': target_card.name,
+                    'suspended_before': False, 'suspended_after': True},
+                'usage': []})
+        return expected, {'target': choice, 'suspended_before': False,
+            'suspended_after': True, 'changed': True, 'prohibition': None,
+            'once_per_turn_consumed': True}
     if stack['suspended'] or stack['statuses']:
         raise RuntimeHalt('RULE_ULFORCE_ORIENTATION_STATUS_UNREVIEWED')
     if 'Veedramon' not in context.card(seat, 'EX13-023').name:

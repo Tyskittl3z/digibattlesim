@@ -58,7 +58,11 @@ checks the battle against Bot B's blocker using printed DP, trashes Bot A's
 losing stack, and leaves security unchanged. Bot A then plays P-138 and
 resolves its printed [On Play] search. The latest pause is command 106 at
 `RULE_ULFORCE_ORIENTATION_CHOICE_UNREVIEWED`, after several further checked
-actions. That EX13-023 orientation choice needs review.
+actions. The current record, `game-0000-after-other-orientation.json`, passes
+that choice: Bot B uses EX13-023 to suspend a different Digimon, queuing its
+BT22-023 and BT11-112 reactions. It pauses at command 107 because the judge
+still expects BT11-112's reaction inside an attack, while this one arose during
+Bot B's own main phase.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
