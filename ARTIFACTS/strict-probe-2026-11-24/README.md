@@ -64,9 +64,12 @@ Digivolving] orientation effect. The latest record,
 `game-0000-after-main-reactivated-orientation.json`, passes command 108:
 EX13-023 becomes unsuspended and queues its inherited EX1-013 memory gain,
 EX13-069 draw, and BT11-112 memory gain in observed order. The probe passes
-six more checked pending actions and pauses at command 115,
-`RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED: B:EX13-022#1`, before Bot B's
-attack changes state.
+six more checked pending actions. The latest record,
+`game-0000-after-main-attack-declaration.json`, checks Bot B's attack at
+command 115: EX13-022's inherited unsuspend and BT11-112's reaction are
+queued from the live board. Bot B declines the Tamer reaction. Command 117
+pauses before EX13-022's inherited unsuspend because that effect has no
+strict resolution check yet (`RULE_EFFECT_CHECK_NOT_INSTALLED`).
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

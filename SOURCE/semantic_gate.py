@@ -32,6 +32,8 @@ _EX13_019_ATTACK = ('[When Attacking] [Once Per Turn] You may play 1 Tamer card 
                     '[Veedramon] in its text from your hand with the cost reduced by 2.')
 _EX13_022_PLAY = ('[On Play] [When Digivolving] [When Attacking] [Once Per Turn] You may '
     'play 1 Tamer card with [Veedramon] in its text from your hand without paying the cost.')
+_EX13_022_INHERIT = ('[All Turns] [Once Per Turn] When this Digimon with [Veedramon] '
+    'in its name suspends, it may unsuspend.')
 _EX13_022_OBSERVER = ("[All Turns] [Once Per Turn] When any of your Tamers are played, 1 "
     "of your opponent's Digimon or Tamers can't suspend until their turn ends.")
 _BT22_023_RETURN = ("[On Play] [When Digivolving] Return 1 of your opponent's level 4 "
@@ -2017,6 +2019,7 @@ def _declare_attack(context, before, command, source):
     if stack['statuses'].get('cannot_suspend'):
         raise RuntimeHalt('RULE_ATTACK_STATUS_UNREVIEWED: ' + key)
     suspension_observers = []
+    inherited_reactions = []
     for owner in ('A', 'B'):
         for other_key, other_stack in state['battle'][owner].items():
             _reviewed_attack_statuses(context, state, owner, other_key, other_stack)
@@ -2025,6 +2028,10 @@ def _declare_attack(context, before, command, source):
                 text = context.card(owner, _physical_number(physical)).effect_text(field)
                 known_suspension = (_physical_number(physical) == 'BT11-112'
                     and field == 'main_text' and _BT11_112_SUSPEND in text.splitlines())
+                known_inherited = (owner == seat and other_key == key
+                    and _physical_number(physical) == 'EX13-022'
+                    and field == 'inherited_text' and text == _EX13_022_INHERIT
+                    and 'Veedramon' in context.card(seat, _physical_number(top)).name)
                 for line in text.splitlines():
                     trigger = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
                     if not re.search(r'\bwhen\b.*\bsuspend\w*\b', trigger, re.I):
@@ -2035,8 +2042,13 @@ def _declare_attack(context, before, command, source):
                             or owner != seat and 'your Digimon' in trigger
                             and "opponent's Digimon" not in trigger):
                         continue
-                    if not known_suspension:
+                    if not (known_suspension or known_inherited):
                         raise RuntimeHalt('RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED: ' + physical)
+                if known_inherited:
+                    effect = 'EX13-022.inherited_unsuspend'
+                    usage = [state['turn'], seat, physical, effect]
+                    if usage not in state['once_used']:
+                        inherited_reactions.append((physical, other_stack['instance_id'], usage))
                 if known_suspension and owner == seat and 'Veedramon' in context.card(seat, _physical_number(top)).name:
                     suspension_observers.append((physical, other_stack['instance_id']))
                 if (other_key != key and owner == seat
@@ -2047,6 +2059,8 @@ def _declare_attack(context, before, command, source):
     top_text = context.card(seat, _physical_number(top)).effect_text('main_text')
     if _EX13_019_ATTACK in top_text.splitlines() and _physical_number(top) == 'EX13-019':
         effect_id = 'EX13-019.attack_play_tamer'
+    elif _EX13_023_ORIENTATION in top_text.splitlines() and _physical_number(top) == 'EX13-023':
+        effect_id = 'EX13-023.orientation'
     elif '[When Attacking]' in top_text:
         raise RuntimeHalt('RULE_ATTACK_EFFECT_UNREVIEWED: ' + top)
     else:
@@ -2061,6 +2075,17 @@ def _declare_attack(context, before, command, source):
         'block_used': False, 'checked': None}
     result = {'attacker': key, 'target': 'PLAYER', 'window': 'COUNTER', 'full_match_credit': 0}
     triggered = []
+    for physical, instance, usage in inherited_reactions:
+        new['effect_sequence'] += 1
+        effect = 'EX13-022.inherited_unsuspend'
+        new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+            'seat': seat, 'source': physical, 'effect_id': effect,
+            'field': 'inherited_text', 'instance': instance, 'depth': 0,
+            'trigger': {'kind': 'ORIENTATION_CHANGED', 'entity': top,
+                'suspended_before': False, 'suspended_after': True,
+                'name_at_trigger': context.card(seat, _physical_number(top)).name,
+                'phase': state['phase']}, 'usage': usage})
+        triggered.append(effect)
     for observer, instance in suspension_observers:
         new['effect_sequence'] += 1
         effect = 'BT11-112.suspend_reactivation'
@@ -2073,7 +2098,9 @@ def _declare_attack(context, before, command, source):
                 'suspended_before': False, 'suspended_after': True}, 'usage': []})
         triggered.append(effect)
     if effect_id is not None:
-        usage = [state['turn'], seat, top, stack['instance_id'], effect_id]
+        usage = ([state['turn'], seat, top, effect_id]
+            if effect_id == 'EX13-023.orientation' else
+            [state['turn'], seat, top, stack['instance_id'], effect_id])
         if usage not in state['once_used']:
             new['effect_sequence'] += 1
             new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
