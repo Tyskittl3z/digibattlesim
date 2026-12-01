@@ -1422,6 +1422,11 @@ def _resolve_ulforce_orientation(context, before, command, source, pending):
     trigger = pending['trigger']
     if trigger.get('kind') == 'RINA_REACTIVATED_WHEN_DIGIVOLVING':
         attack = state['attack']
+        own_main = (attack is None and seat == state['active']
+            and state['phase'] == 'MAIN')
+        blocked_attack = (attack is not None and attack['defender'] == seat
+            and attack['window'] == 'CONFIRM' and attack['block_used']
+            and stack is not None and attack['target_instance'] == stack['instance_id'])
         paid = state['battle'][seat].get(trigger.get('paid_source'))
         if (seat != pending['seat'] or pending['id'] != command['args'].get('pending_id')
                 or pending['field'] != 'main_text' or stack is None
@@ -1430,9 +1435,7 @@ def _resolve_ulforce_orientation(context, before, command, source, pending):
                 or _EX13_023_ORIENTATION not in context.card(seat, 'EX13-023')
                     .effect_text('main_text').splitlines()
                 or pending['usage'] != usage or usage in state['once_used']
-                or attack is None or attack['defender'] != seat
-                or attack['window'] != 'CONFIRM' or not attack['block_used']
-                or attack['target_instance'] != stack['instance_id']
+                or not (own_main or blocked_attack)
                 or paid is None or not paid['suspended']
                 or paid['instance_id'] != trigger.get('paid_instance')
                 or _physical_number(trigger['paid_source']) != 'BT11-112'
@@ -1456,17 +1459,72 @@ def _resolve_ulforce_orientation(context, before, command, source, pending):
                         clause = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
                         if not re.search(r'\bwhen\b.*\bunsuspend\w*\b', clause, re.I):
                             continue
+                        if (field == 'inherited_text' and observer is not stack
+                                and re.search(r'\bthis Digimon\b.*\bunsuspend\w*\b',
+                                    clause, re.I)):
+                            continue
                         if ('[Your Turn]' in line and owner != state['active']
                                 or owner != seat
                                 and re.search(r'\byour\b[^,.]*\bDigimon\b', clause, re.I)
                                 and "opponent's Digimon" not in clause):
                             continue
-                        raise RuntimeHalt('RULE_OFFTURN_UNSUSPEND_REACTION_UNREVIEWED: ' + physical)
+                        if own_main and owner == seat and (
+                                field == 'inherited_text' and observer is stack
+                                and _physical_number(physical) == 'EX1-013'
+                                and text == _EX1_013_UNSUSPEND
+                                or field == 'main_text' and observer is not stack
+                                and _physical_number(physical) == 'EX13-069'
+                                and _EX13_069_UNSUSPEND in text.splitlines()
+                                or field == 'main_text' and observer is not stack
+                                and _physical_number(physical) == 'BT11-112'
+                                and _BT11_112_UNSUSPEND in text.splitlines()):
+                            continue
+                        raise RuntimeHalt('RULE_UNSUSPEND_REACTION_UNREVIEWED: ' + physical)
         expected = copy.deepcopy(before)
         new = expected['state']
         new['pending'] = [effect for effect in state['pending'] if effect['id'] != pending['id']]
         new['once_used'] = sorted(state['once_used'] + [usage])
         new['battle'][seat][key]['suspended'] = False
+        if own_main:
+            top_name = context.card(seat, 'EX13-023').name
+            for physical in stack['cards'][:-1]:
+                if _physical_number(physical) != 'EX1-013':
+                    continue
+                effect = 'EX1-013.unsuspend_memory'
+                child_usage = [state['turn'], seat, physical, effect]
+                if child_usage in state['once_used']:
+                    continue
+                new['effect_sequence'] += 1
+                new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+                    'seat': seat, 'source': physical, 'effect_id': effect,
+                    'field': 'inherited_text', 'instance': stack['instance_id'],
+                    'depth': pending['depth'] + 1,
+                    'trigger': {'kind': 'ORIENTATION_CHANGED', 'entity': key,
+                        'name_at_trigger': top_name, 'phase': state['phase'],
+                        'suspended_before': True, 'suspended_after': False},
+                    'usage': child_usage})
+            for source_key, observer in state['battle'][seat].items():
+                if source_key == key:
+                    continue
+                physical = _physical_number(observer['cards'][-1])
+                if physical == 'EX13-069':
+                    effect, child_usage = 'EX13-069.unsuspend_draw', []
+                elif physical == 'BT11-112':
+                    effect = 'BT11-112.unsuspend_memory'
+                    child_usage = [state['turn'], seat, source_key,
+                        observer['instance_id'], effect]
+                    if child_usage in state['once_used']:
+                        continue
+                else:
+                    continue
+                new['effect_sequence'] += 1
+                new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+                    'seat': seat, 'source': source_key, 'effect_id': effect,
+                    'field': 'main_text', 'instance': observer['instance_id'],
+                    'depth': pending['depth'] + 1,
+                    'trigger': {'kind': 'DIGIMON_UNSUSPENDED', 'entity': key,
+                        'name_at_trigger': top_name, 'suspended_before': True,
+                        'suspended_after': False}, 'usage': child_usage})
         return expected, {'target': key, 'suspended_before': True,
             'suspended_after': False, 'changed': True, 'prohibition': None,
             'once_per_turn_consumed': True}
@@ -1665,13 +1723,14 @@ def _resolve_rina_suspension(context, before, command, source, pending):
     trigger = pending['trigger']
     observed = state['battle'][seat].get(trigger.get('observed_source'))
     attack = state['attack']
-    attack_window = (attack is not None and (
+    reaction_window = (attack is None and seat == state['active']
+        and state['phase'] == 'MAIN' and pending['depth'] > 0) or (attack is not None and (
         (seat == state['active'] and attack['window'] == 'COUNTER'
          and attack['attacker_instance'] == trigger.get('observed_instance'))
         or (seat == attack['defender'] and attack['window'] == 'CONFIRM'
             and attack['block_used'] and attack['target_instance']
             == trigger.get('observed_instance'))))
-    if (seat != pending['seat'] or not attack_window
+    if (seat != pending['seat'] or not reaction_window
             or pending['id'] != command['args'].get('pending_id')
             or pending['field'] != 'main_text'
             or pending['usage'] != [] or tamer is None

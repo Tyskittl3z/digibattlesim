@@ -56,13 +56,17 @@ the blocker is already ready, so it changes no orientation and consumes its
 once-per-turn use. The newer record, `game-0000-after-main-promo-search.json`,
 checks the battle against Bot B's blocker using printed DP, trashes Bot A's
 losing stack, and leaves security unchanged. Bot A then plays P-138 and
-resolves its printed [On Play] search. The latest pause is command 106 at
-`RULE_ULFORCE_ORIENTATION_CHOICE_UNREVIEWED`, after several further checked
-actions. The current record, `game-0000-after-other-orientation.json`, passes
-that choice: Bot B uses EX13-023 to suspend a different Digimon, queuing its
-BT22-023 and BT11-112 reactions. It pauses at command 107 because the judge
-still expects BT11-112's reaction inside an attack, while this one arose during
-Bot B's own main phase.
+resolves its printed [On Play] search. The subsequent records pass command
+106, where Bot B uses EX13-023 to suspend a different Digimon and queues its
+BT22-023 and BT11-112 reactions. Command 107 then pays BT11-112's suspension
+cost during Bot B's own main phase and reactivates EX13-023's printed [When
+Digivolving] orientation effect. The latest record,
+`game-0000-after-main-reactivated-orientation.json`, passes command 108:
+EX13-023 becomes unsuspended and queues its inherited EX1-013 memory gain,
+EX13-069 draw, and BT11-112 memory gain in observed order. The probe passes
+six more checked pending actions and pauses at command 115,
+`RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED: B:EX13-022#1`, before Bot B's
+attack changes state.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
