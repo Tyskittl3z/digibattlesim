@@ -75,8 +75,12 @@ checks P-138's printed memory gain and Bot A's Counter and block declines.
 The latest record, `game-0000-after-image-training-security.json`, checks
 LM-056's printed Security search for a purple or blue card and places it in
 the battle area. After that attack ends, Bot B declares another attack and
-Bot A again declines Counter and block. Command 129 pauses before checking
-LM-034 in Bot A's security (`RULE_SECURITY_CARD_UNREVIEWED`).
+Bot A again declines Counter and block. The newer record,
+`game-0000-after-security-option-placement.json`, checks LM-034's printed
+Security placement and closes that attack. Bot B then declares another
+attack. Command 131 pauses before the declaration changes state because
+BT22-023's inherited suspension reaction has not been reviewed for this
+attacker (`RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED`).
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
