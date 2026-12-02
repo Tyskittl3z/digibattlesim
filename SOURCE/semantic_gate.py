@@ -53,6 +53,8 @@ _EX13_002_EGG = ('[Your Turn] [Once Per Turn] When any of your blue Tamers are p
     'this Digimon with [Veedramon] in its name may unsuspend.')
 _EX1_013_UNSUSPEND = ('[Your Turn][Once Per Turn] When this Digimon becomes '
     'unsuspended during your main phase, gain 1 memory.')
+_P_138_UNSUSPEND = ('[Your Turn] [Once Per Turn] When this Digimon becomes '
+    'unsuspended, gain 1 memory.')
 _BT11_112_UNSUSPEND = ('[Your Turn][Once Per Turn] When one of your blue Digimon '
     'becomes unsuspended, gain 1 memory.')
 _BT11_112_SUSPEND = ('[All Turns] When one of your Digimon with [Veedramon] in its name '
@@ -595,7 +597,8 @@ def _resolve_pending(context, before, command, source):
         return _resolve_aero_return(context, before, command, source, pending)
     if pending['effect_id'] == 'EX13-023.orientation':
         return _resolve_ulforce_orientation(context, before, command, source, pending)
-    if pending['effect_id'] == 'BT22-023.inherited_unsuspend':
+    if pending['effect_id'] in ('BT22-023.inherited_unsuspend',
+                                'EX13-022.inherited_unsuspend'):
         return _resolve_inherited_unsuspend(context, before, command, source, pending)
     if pending['effect_id'] == 'EX13-069.unsuspend_draw':
         return _resolve_rina_draw(context, before, command, source, pending)
@@ -1335,6 +1338,9 @@ def _resolve_inherited_unsuspend(context, before, command, source, pending):
     stack = next((item for item in state['battle'][seat].values()
         if physical in item['cards'][:-1]), None)
     usage = [state['turn'], seat, physical, pending['effect_id']]
+    number = _physical_number(physical)
+    printed = (_BT22_023_INHERIT if number == 'BT22-023' else
+        _EX13_022_INHERIT if number == 'EX13-022' else None)
     attack = state['attack']
     off_turn_block = (attack is not None and attack['defender'] == seat
         and attack['window'] == 'CONFIRM' and attack['block_used']
@@ -1343,8 +1349,9 @@ def _resolve_inherited_unsuspend(context, before, command, source, pending):
             or pending['id'] != command['args'].get('pending_id')
             or pending['field'] != 'inherited_text' or stack is None
             or stack['instance_id'] != pending['instance']
-            or _physical_number(physical) != 'BT22-023'
-            or context.card(seat, 'BT22-023').effect_text('inherited_text') != _BT22_023_INHERIT
+            or printed is None
+            or pending['effect_id'] != number + '.inherited_unsuspend'
+            or context.card(seat, number).effect_text('inherited_text') != printed
             or pending['usage'] != usage or usage in state['once_used']
             or pending['trigger'] != {'kind': 'ORIENTATION_CHANGED',
                 'entity': stack['cards'][-1],
@@ -1367,7 +1374,7 @@ def _resolve_inherited_unsuspend(context, before, command, source, pending):
     top = stack['cards'][-1]
     top_card = context.card(seat, _physical_number(top))
     if ('Veedramon' not in top_card.name or not stack['suspended']
-            or stack['statuses'] or not any(
+            or stack['statuses'] or number == 'BT22-023' and not any(
                 context.card(seat, _physical_number(item['cards'][-1])).kind == 'Tamer'
                 and 'Blue' in context.card(seat, _physical_number(item['cards'][-1])).to_dict()['colors']
                 for item in state['battle'][seat].values())):
@@ -1379,9 +1386,12 @@ def _resolve_inherited_unsuspend(context, before, command, source, pending):
         text = context.card(seat, _physical_number(source_card)).effect_text('inherited_text')
         if 'becomes unsuspended' not in text:
             continue
-        if _physical_number(source_card) != 'EX1-013' or text != _EX1_013_UNSUSPEND:
+        card_number = _physical_number(source_card)
+        expected_text = (_EX1_013_UNSUSPEND if card_number == 'EX1-013' else
+            _P_138_UNSUSPEND if card_number == 'P-138' else None)
+        if expected_text is None or text != expected_text:
             raise RuntimeHalt('RULE_UNSUSPEND_REACTION_UNREVIEWED: ' + source_card)
-        effect = 'EX1-013.unsuspend_memory'
+        effect = card_number + '.unsuspend_memory'
         child_usage = [state['turn'], seat, source_card, effect]
         if child_usage in state['once_used']:
             continue
@@ -1398,19 +1408,28 @@ def _resolve_inherited_unsuspend(context, before, command, source, pending):
         if source_key == top:
             continue
         text = context.card(seat, _physical_number(observer['cards'][-1])).effect_text('main_text')
-        if 'Digimon unsuspend' not in text:
+        if ('Digimon unsuspend' not in text
+                and 'Digimon becomes unsuspended' not in text):
             continue
-        if (_physical_number(source_key) != 'EX13-069'
-                or _EX13_069_UNSUSPEND not in text.splitlines()):
+        card_number = _physical_number(source_key)
+        if (seat != state['active'] or card_number not in ('EX13-069', 'BT11-112')
+                or (card_number == 'EX13-069' and _EX13_069_UNSUSPEND not in text.splitlines())
+                or (card_number == 'BT11-112' and _BT11_112_UNSUSPEND not in text.splitlines())):
             raise RuntimeHalt('RULE_UNSUSPEND_OBSERVER_UNREVIEWED: ' + source_key)
+        effect = (card_number + '.unsuspend_draw' if card_number == 'EX13-069'
+            else 'BT11-112.unsuspend_memory')
+        child_usage = ([state['turn'], seat, source_key, observer['instance_id'], effect]
+            if card_number == 'BT11-112' else [])
+        if child_usage and child_usage in state['once_used']:
+            continue
         new['effect_sequence'] += 1
         new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
-            'seat': seat, 'source': source_key, 'effect_id': 'EX13-069.unsuspend_draw',
+            'seat': seat, 'source': source_key, 'effect_id': effect,
             'field': 'main_text', 'instance': observer['instance_id'],
             'depth': pending['depth'] + 1,
             'trigger': {'kind': 'DIGIMON_UNSUSPENDED', 'entity': top,
                 'name_at_trigger': top_card.name, 'suspended_before': True,
-                'suspended_after': False}, 'usage': []})
+            'suspended_after': False}, 'usage': child_usage})
     return expected, {'suspended_before': True, 'suspended_after': False,
         'changed': True, 'prohibition': None,
         'processing': 'OPTIONAL_UNSUSPEND_SELECTED'}

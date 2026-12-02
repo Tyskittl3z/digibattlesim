@@ -67,9 +67,11 @@ EX13-069 draw, and BT11-112 memory gain in observed order. The probe passes
 six more checked pending actions. The latest record,
 `game-0000-after-main-attack-declaration.json`, checks Bot B's attack at
 command 115: EX13-022's inherited unsuspend and BT11-112's reaction are
-queued from the live board. Bot B declines the Tamer reaction. Command 117
-pauses before EX13-022's inherited unsuspend because that effect has no
-strict resolution check yet (`RULE_EFFECT_CHECK_NOT_INSTALLED`).
+queued from the live board. Bot B declines the Tamer reaction. The newer
+record, `game-0000-after-attack-inherited-unsuspend.json`, checks command
+117: EX13-022 readies its Digimon, queuing inherited P-138 memory and
+EX13-069 draw. Command 119 pauses before the P-138 memory gain because that
+effect has no strict resolution check yet (`RULE_EFFECT_CHECK_NOT_INSTALLED`).
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

@@ -1235,6 +1235,27 @@ class SemanticGateTests(unittest.TestCase):
         self.assertEqual(receipt['checker'], 'DECLARE_ATTACK')
         self.assertEqual(runtime.snapshot(), before)
 
+    def test_attack_inherited_unsuspend_queues_own_turn_reactions(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-main-attack-declaration.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertEqual(result['processing'], 'OPTIONAL_UNSUSPEND_SELECTED')
+        self.assertFalse(trial.state.battle['B']['B:EX13-023#1'].suspended)
+        self.assertEqual([effect['effect_id'] for effect in trial.state.pending],
+            ['P-138.unsuspend_memory', 'EX13-069.unsuspend_draw'])
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
     def test_encountered_memory_reactions_each_gain_one_and_consume_once(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
         record = json.loads((path / 'game-0000-after-egg.json').read_bytes())
