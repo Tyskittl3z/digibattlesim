@@ -75,6 +75,7 @@ _SECURITY_TAMER_LOCATOR = ('Comprehensive rules v4.3: 3-4-3; 7-1-3; 13-1-6; 13-1
     '13-1-8-2; 13-1-8-4; 15-4; 15-16-2-1; 15-16-10-1 through 15-16-10-2')
 _SECURITY_TAMER_TEXT = '[Security] Play this card without paying the cost.'
 _SECURITY_OPTION_PLACE_TEXT = '[Security] Place this card in the battle area.'
+_INHERITED_JAMMING = "＜Jamming＞ (This Digimon can't be deleted in battles against Security Digimon.)"
 
 
 def _tuples(value):
@@ -2326,6 +2327,9 @@ def _confirm_attack(context, before, command, source):
         return _confirm_training_security(context, before, command, source, checked, card)
     if card.kind == 'Option' and card.effect_text('security_text') == _SECURITY_OPTION_PLACE_TEXT:
         return _confirm_security_option_place(context, before, command, source, checked, card)
+    if card.kind == 'Digimon' and not card.effect_text('security_text'):
+        return _confirm_plain_security_digimon(context, before, command, source,
+            checked, card, attacker)
     if (card.number != 'EX13-069' or card.kind != 'Tamer'
             or card.effect_text('security_text') != _SECURITY_TAMER_TEXT
             or '[On Play]' in card.effect_text('main_text')):
@@ -2434,6 +2438,47 @@ def _confirm_security_option_place(context, before, command, source, checked, ca
         'source': {'url': official['url'], 'sha256': official['sha256'],
             'locator': '#' + card.number + ' exact printed Security placement'},
         'full_match_credit': 0}
+
+
+def _confirm_plain_security_digimon(context, before, command, source,
+                                     checked, card, attacker):
+    state = before['state']
+    attack = state['attack']
+    defender = attack['defender']
+    seat = attack['controller']
+    attacker_top = attacker['cards'][-1]
+    attacker_card = context.card(seat, _physical_number(attacker_top))
+    attacker_dp = attacker_card.to_dict()['dp']
+    security_dp = card.to_dict()['dp']
+    if (card.kind != 'Digimon' or card.effect_text('security_text')
+            or '[Security]' in card.effect_text('main_text')
+            or type(attacker_dp) is not int or type(security_dp) is not int
+            or min(attacker_dp, security_dp) <= 0
+            or attacker['statuses'] or not attacker['suspended']
+            or checked != state['zones'][defender]['security'][-1]):
+        raise RuntimeHalt('RULE_PLAIN_SECURITY_DIGIMON_UNREVIEWED: ' + checked)
+    jamming_sources = []
+    for index, physical in enumerate(attacker['cards']):
+        field = 'main_text' if index == len(attacker['cards']) - 1 else 'inherited_text'
+        text = context.card(seat, _physical_number(physical)).effect_text(field)
+        if '＜Jamming＞' not in text:
+            continue
+        if field != 'inherited_text' or text != _INHERITED_JAMMING:
+            raise RuntimeHalt('RULE_SECURITY_JAMMING_SOURCE_UNREVIEWED: ' + physical)
+        jamming_sources.append(physical)
+    if len(jamming_sources) != 1 or attacker_dp > security_dp:
+        raise RuntimeHalt('RULE_SECURITY_BATTLE_OUTCOME_UNREVIEWED: ' + checked)
+    expected = copy.deepcopy(before)
+    new = expected['state']
+    new['zones'][defender]['security'].pop()
+    new['zones'][defender]['trash'].append(checked)
+    new['attack']['checked'] = checked
+    new['attack']['window'] = 'END'
+    official = card.to_dict()['official_source']
+    return expected, {'success': True, 'checked_card': checked,
+        'attacker_deleted': False, 'security_card_deleted': False,
+        'source': {'url': official['url'], 'sha256': official['sha256'],
+            'locator': '#' + card.number + ' plain Security Digimon printed DP'}}
 
 
 def _end_attack(context, before, command, source):

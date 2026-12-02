@@ -1342,6 +1342,30 @@ class SemanticGateTests(unittest.TestCase):
         self.assertEqual(receipt['checker'], 'DECLARE_ATTACK')
         self.assertEqual(runtime.snapshot(), before)
 
+    def test_security_digimon_battle_respects_inherited_jamming(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-used-inherited-attack.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'CONFIRM_ATTACK', 'B', command['args'], ROOT))
+        self.assertEqual(result['checked_card'], 'A:BT11-032#1')
+        self.assertFalse(result['attacker_deleted'])
+        self.assertIn('B:EX13-023#2', trial.state.battle['B'])
+        self.assertIn('A:BT11-032#1',
+            [card.key for card in trial.state.zones['A']['trash']])
+        self.assertEqual(len(trial.state.zones['A']['security']), 2)
+        self.assertEqual(trial.state.attack['window'], 'END')
+        self.assertEqual(receipt['checker'], 'CONFIRM_ATTACK')
+        self.assertEqual(runtime.snapshot(), before)
+
     def test_encountered_memory_reactions_each_gain_one_and_consume_once(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
         record = json.loads((path / 'game-0000-after-egg.json').read_bytes())
