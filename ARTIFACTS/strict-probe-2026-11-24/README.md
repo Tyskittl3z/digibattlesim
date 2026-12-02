@@ -78,9 +78,11 @@ the battle area. After that attack ends, Bot B declares another attack and
 Bot A again declines Counter and block. The newer record,
 `game-0000-after-security-option-placement.json`, checks LM-034's printed
 Security placement and closes that attack. Bot B then declares another
-attack. Command 131 pauses before the declaration changes state because
-BT22-023's inherited suspension reaction has not been reviewed for this
-attacker (`RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED`).
+attack. The latest record, `game-0000-after-used-inherited-attack.json`,
+checks that declaration while BT22-023's once-per-turn inherited effect is
+already used. Bot B declines BT11-112's reaction, and Bot A declines Counter
+and block. Command 135 pauses before checking BT11-032 in Bot A's security
+(`RULE_SECURITY_CARD_UNREVIEWED`).
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
