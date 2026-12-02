@@ -41,6 +41,10 @@ _BT22_023_RETURN = ("[On Play] [When Digivolving] Return 1 of your opponent's le
 _BT22_023_INHERIT = ('[All Turns] [Once Per Turn] When this Digimon with [Veedramon] '
     'in its name suspends, if you have a blue Tamer, this Digimon may unsuspend.')
 _BT12_029_UNSUSPEND = '[When Digivolving] Unsuspend this Digimon or 1 of your blue Tamers.'
+_BT12_029_RETURN = ('[All Turns][Once Per Turn] When this Digimon becomes unsuspended, '
+    'if you have a blue Tamer in play or this Digimon has [UlforceVeedramon] '
+    'in its digivolution cards, return 1 of your opponent’s Digimon with the '
+    'lowest level to its owner’s hand.')
 _EX13_023_ORIENTATION = ('[On Play] [When Digivolving] [When Attacking] [Once Per Turn] '
     '1 of your Digimon may change orientation.')
 _EX13_023_RETURN = ("[On Play] [When Digivolving] You may return all of your opponent's "
@@ -602,6 +606,8 @@ def _resolve_pending(context, before, command, source):
         return _resolve_start_main_memory(context, before, command, source, pending)
     if pending['effect_id'] == 'BT22-023.when_digivolving_return':
         return _resolve_aero_return(context, before, command, source, pending)
+    if pending['effect_id'] == 'BT12-029.when_digivolving_unsuspend':
+        return _resolve_bt12_unsuspend(context, before, command, source, pending)
     if pending['effect_id'] == 'EX13-023.orientation':
         return _resolve_ulforce_orientation(context, before, command, source, pending)
     if pending['effect_id'] in ('BT22-023.inherited_unsuspend',
@@ -1448,6 +1454,95 @@ def _resolve_inherited_unsuspend(context, before, command, source, pending):
     return expected, {'suspended_before': True, 'suspended_after': False,
         'changed': True, 'prohibition': None,
         'processing': 'OPTIONAL_UNSUSPEND_SELECTED'}
+
+
+def _resolve_bt12_unsuspend(context, before, command, source, pending):
+    state = before['state']
+    seat, key = command['seat'], pending['source']
+    stack = state['battle'][seat].get(key)
+    text = context.card(seat, 'BT12-029').effect_text('main_text')
+    if (seat != state['active'] or seat != pending['seat']
+            or state['phase'] != 'MAIN' or state['attack'] is not None
+            or len(state['pending']) != 1 or pending['id'] != command['args'].get('pending_id')
+            or pending['field'] != 'main_text' or pending['usage'] != []
+            or stack is None or stack['instance_id'] != pending['instance']
+            or stack['cards'][-1] != key or _physical_number(key) != 'BT12-029'
+            or text.splitlines() != [_BT12_029_UNSUSPEND, _BT12_029_RETURN]
+            or pending['trigger'].get('kind') != 'When Digivolving'
+            or pending['trigger'].get('card') != key
+            or pending['trigger'].get('previous_top') != stack['cards'][-2]
+            or command['args'].get('choice') != key or not stack['suspended']
+            or stack['statuses']):
+        raise RuntimeHalt('RULE_BT12_UNSUSPEND_PENDING_UNREVIEWED')
+    top_name = context.card(seat, 'BT12-029').name
+    expected = copy.deepcopy(before)
+    new = expected['state']
+    new['pending'] = []
+    new['battle'][seat][key]['suspended'] = False
+    for physical in stack['cards'][:-1]:
+        inherited_text = context.card(seat, _physical_number(physical)).effect_text('inherited_text')
+        if 'becomes unsuspended' not in inherited_text:
+            continue
+        number = _physical_number(physical)
+        known = (_P_138_UNSUSPEND if number == 'P-138' else
+            _EX1_013_UNSUSPEND if number == 'EX1-013' else None)
+        if inherited_text != known:
+            raise RuntimeHalt('RULE_BT12_UNSUSPEND_INHERITED_UNREVIEWED: ' + physical)
+        effect = number + '.unsuspend_memory'
+        usage = [state['turn'], seat, physical, effect]
+        if usage in state['once_used']:
+            continue
+        new['effect_sequence'] += 1
+        new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+            'seat': seat, 'source': physical, 'effect_id': effect,
+            'field': 'inherited_text', 'instance': stack['instance_id'], 'depth': 1,
+            'trigger': {'kind': 'ORIENTATION_CHANGED', 'entity': key,
+                'name_at_trigger': top_name, 'phase': state['phase'],
+                'suspended_before': True, 'suspended_after': False}, 'usage': usage})
+    for observer_key, observer in state['battle'][seat].items():
+        if observer_key == key:
+            continue
+        observer_text = context.card(seat,
+            _physical_number(observer['cards'][-1])).effect_text('main_text')
+        if ('Digimon unsuspend' not in observer_text
+                and 'Digimon becomes unsuspended' not in observer_text):
+            continue
+        number = _physical_number(observer_key)
+        if number == 'EX13-069' and _EX13_069_UNSUSPEND in observer_text.splitlines():
+            effect, usage = 'EX13-069.unsuspend_draw', []
+        elif number == 'BT11-112' and _BT11_112_UNSUSPEND in observer_text.splitlines():
+            effect = 'BT11-112.unsuspend_memory'
+            usage = [state['turn'], seat, observer_key, observer['instance_id'], effect]
+            if usage in state['once_used']:
+                continue
+        else:
+            raise RuntimeHalt('RULE_BT12_UNSUSPEND_OBSERVER_UNREVIEWED: ' + observer_key)
+        new['effect_sequence'] += 1
+        new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+            'seat': seat, 'source': observer_key, 'effect_id': effect,
+            'field': 'main_text', 'instance': observer['instance_id'], 'depth': 1,
+            'trigger': {'kind': 'DIGIMON_UNSUSPENDED', 'entity': key,
+                'name_at_trigger': top_name, 'suspended_before': True,
+                'suspended_after': False}, 'usage': usage})
+    blue_tamer = any(context.card(seat, _physical_number(item['cards'][-1])).kind == 'Tamer'
+        and 'Blue' in context.card(seat,
+            _physical_number(item['cards'][-1])).to_dict()['colors']
+        for item in state['battle'][seat].values())
+    ulforce_source = any('UlforceVeedramon' in context.card(seat,
+        _physical_number(physical)).name for physical in stack['cards'][:-1])
+    if blue_tamer or ulforce_source:
+        effect = 'BT12-029.unsuspend_return_lowest'
+        usage = [state['turn'], seat, key, effect]
+        if usage not in state['once_used']:
+            new['effect_sequence'] += 1
+            new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+                'seat': seat, 'source': key, 'effect_id': effect,
+                'field': 'main_text', 'instance': stack['instance_id'], 'depth': 1,
+                'trigger': {'kind': 'ORIENTATION_CHANGED', 'entity': key,
+                    'suspended_before': True, 'suspended_after': False}, 'usage': usage})
+    return expected, {'target': key, 'suspended_before': True,
+        'suspended_after': False, 'changed': True, 'prohibition': None,
+        'processing': 'UNSUSPEND_PRINTED_CHOICE'}
 
 
 def _resolve_ulforce_orientation(context, before, command, source, pending):
