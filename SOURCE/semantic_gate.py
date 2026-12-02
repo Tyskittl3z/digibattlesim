@@ -608,6 +608,8 @@ def _resolve_pending(context, before, command, source):
         return _resolve_aero_return(context, before, command, source, pending)
     if pending['effect_id'] == 'BT12-029.when_digivolving_unsuspend':
         return _resolve_bt12_unsuspend(context, before, command, source, pending)
+    if pending['effect_id'] == 'BT12-029.unsuspend_return_lowest':
+        return _resolve_bt12_return_no_target(context, before, command, source, pending)
     if pending['effect_id'] == 'EX13-023.orientation':
         return _resolve_ulforce_orientation(context, before, command, source, pending)
     if pending['effect_id'] in ('BT22-023.inherited_unsuspend',
@@ -1543,6 +1545,44 @@ def _resolve_bt12_unsuspend(context, before, command, source, pending):
     return expected, {'target': key, 'suspended_before': True,
         'suspended_after': False, 'changed': True, 'prohibition': None,
         'processing': 'UNSUSPEND_PRINTED_CHOICE'}
+
+
+def _resolve_bt12_return_no_target(context, before, command, source, pending):
+    state = before['state']
+    seat, key = command['seat'], pending['source']
+    opponent = 'B' if seat == 'A' else 'A'
+    stack = state['battle'][seat].get(key)
+    usage = [state['turn'], seat, key, pending['effect_id']]
+    text = context.card(seat, 'BT12-029').effect_text('main_text')
+    blue_tamer = any(context.card(seat, _physical_number(item['cards'][-1])).kind == 'Tamer'
+        and 'Blue' in context.card(seat,
+            _physical_number(item['cards'][-1])).to_dict()['colors']
+        for item in state['battle'][seat].values())
+    ulforce_source = (stack is not None and any('UlforceVeedramon' in context.card(
+        seat, _physical_number(physical)).name for physical in stack['cards'][:-1]))
+    opponent_digimon = any(context.card(opponent,
+        _physical_number(item['cards'][-1])).kind == 'Digimon'
+        for item in state['battle'][opponent].values())
+    if (seat != state['active'] or seat != pending['seat']
+            or state['phase'] != 'MAIN' or state['attack'] is not None
+            or pending['id'] != command['args'].get('pending_id')
+            or pending['field'] != 'main_text' or stack is None
+            or stack['instance_id'] != pending['instance']
+            or stack['cards'][-1] != key or _physical_number(key) != 'BT12-029'
+            or text.splitlines() != [_BT12_029_UNSUSPEND, _BT12_029_RETURN]
+            or pending['trigger'] != {'kind': 'ORIENTATION_CHANGED',
+                'entity': key, 'suspended_before': True, 'suspended_after': False}
+            or stack['suspended'] or pending['usage'] != usage
+            or usage in state['once_used'] or not (blue_tamer or ulforce_source)
+            or opponent_digimon or command['args'].get('choice') is not None):
+        raise RuntimeHalt('RULE_BT12_RETURN_NO_TARGET_UNREVIEWED')
+    expected = copy.deepcopy(before)
+    new = expected['state']
+    new['pending'] = [item for item in state['pending'] if item['id'] != pending['id']]
+    new['once_used'] = sorted(state['once_used'] + [usage])
+    return expected, {'processing': 'CONDITION_OR_TARGET_UNAVAILABLE',
+        'returned': None, 'trashed_sources': [],
+        'once_per_turn_consumed': True, 'full_match_credit': 0}
 
 
 def _resolve_ulforce_orientation(context, before, command, source, pending):
