@@ -74,6 +74,7 @@ _LM_056_SECURITY = ('[Security] Reveal the top 2 cards of your deck. Add 1 purpl
 _SECURITY_TAMER_LOCATOR = ('Comprehensive rules v4.3: 3-4-3; 7-1-3; 13-1-6; 13-1-8-1; '
     '13-1-8-2; 13-1-8-4; 15-4; 15-16-2-1; 15-16-10-1 through 15-16-10-2')
 _SECURITY_TAMER_TEXT = '[Security] Play this card without paying the cost.'
+_SECURITY_OPTION_PLACE_TEXT = '[Security] Place this card in the battle area.'
 
 
 def _tuples(value):
@@ -2315,6 +2316,8 @@ def _confirm_attack(context, before, command, source):
     definition = card.to_dict()
     if card.number in ('LM-056', 'LM-057') and card.kind == 'Option':
         return _confirm_training_security(context, before, command, source, checked, card)
+    if card.kind == 'Option' and card.effect_text('security_text') == _SECURITY_OPTION_PLACE_TEXT:
+        return _confirm_security_option_place(context, before, command, source, checked, card)
     if (card.number != 'EX13-069' or card.kind != 'Tamer'
             or card.effect_text('security_text') != _SECURITY_TAMER_TEXT
             or '[On Play]' in card.effect_text('main_text')):
@@ -2388,6 +2391,40 @@ def _confirm_training_security(context, before, command, source, checked, card):
         'security_card_deleted': False, 'source': {
             'url': official['url'], 'sha256': official['sha256'],
             'locator': '#' + card.number + ' exact printed Security search and placement'},
+        'full_match_credit': 0}
+
+
+def _confirm_security_option_place(context, before, command, source, checked, card):
+    state = before['state']
+    defender = state['attack']['defender']
+    if (card.kind != 'Option'
+            or card.effect_text('security_text') != _SECURITY_OPTION_PLACE_TEXT
+            or state['resolving_option'] is not None or state['pending']
+            or checked != state['zones'][defender]['security'][-1]):
+        raise RuntimeHalt('RULE_SECURITY_OPTION_PLACE_UNREVIEWED: ' + checked)
+    for owner in ('A', 'B'):
+        for stack in state['battle'][owner].values():
+            for index, physical in enumerate(stack['cards']):
+                field = 'main_text' if index == len(stack['cards']) - 1 else 'inherited_text'
+                text = context.card(owner, _physical_number(physical)).effect_text(field)
+                if re.search(r'when[^,.]*\b(?:option|card)\b[^,.]*\bplaced\b', text, re.I):
+                    raise RuntimeHalt('RULE_SECURITY_OPTION_PLACE_OBSERVER_UNREVIEWED: ' + physical)
+    expected = copy.deepcopy(before)
+    new = expected['state']
+    new['zones'][defender]['security'].pop()
+    new['entity_sequence'] += 1
+    new['battle'][defender][checked] = {'cards': [checked], 'suspended': False,
+        'statuses': {}, 'instance_id': 'entity-' + str(new['entity_sequence']),
+        'played_turn': state['turn'], 'ready_since_turn': None}
+    new['attack']['checked'] = checked
+    new['attack']['window'] = 'END'
+    effect = card.number + '.security_place'
+    official = card.to_dict()['official_source']
+    return expected, {'success': True, 'checked_card': checked,
+        'security_effect': effect, 'placed_option': checked,
+        'attacker_deleted': False, 'security_card_deleted': False,
+        'source': {'url': official['url'], 'sha256': official['sha256'],
+            'locator': '#' + card.number + ' exact printed Security placement'},
         'full_match_credit': 0}
 
 
