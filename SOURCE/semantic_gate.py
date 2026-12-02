@@ -983,11 +983,13 @@ def _resolve_memory_reaction(context, before, command, source, pending):
                 'phase': state['phase'], 'suspended_before': True,
                 'suspended_after': False})
             or pending['usage'] != expected_usage or expected_usage in state['once_used']
-            or state['phase'] != 'MAIN'):
+            or (state['phase'] != 'MAIN' and not (state['phase'] == 'UNSUSPEND'
+                and effect_id in ('P-138.unsuspend_memory', 'BT11-112.unsuspend_memory')))):
         raise RuntimeHalt('RULE_UNSUSPEND_MEMORY_PENDING_MISMATCH: ' + effect_id)
     expected = copy.deepcopy(before)
     new = expected['state']
-    new['pending'] = [item for item in state['pending'] if item['id'] != pending['id']]
+    new['pending'] = [item for item in state['pending']
+        if item['id'] != pending['id'] and item['usage'] != expected_usage]
     new['once_used'] = sorted(state['once_used'] + [expected_usage])
     new['memory'] = min(10, state['memory'] + 1)
     result = {'memory_before': state['memory'], 'memory_after': new['memory'],
