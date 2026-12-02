@@ -90,8 +90,12 @@ digivolution into BT12-029 for 1 memory, draws a card, and queues its
 [When Digivolving] unsuspend. The newer record,
 `game-0000-after-bt12-unsuspend.json`, checks that choice: BT12-029 becomes
 ready and queues EX13-069's draw and its own printed lowest-level return.
-Command 140 pauses before Bot B's choice to decline that return because its
-strict effect check is not installed yet (`RULE_EFFECT_CHECK_NOT_INSTALLED`).
+The newest record, `game-0000-after-bt12-no-target.json`, checks the
+no-target return, consumes BT12-029's once-per-turn use, and records Bot B's
+decline of EX13-069's optional draw. Bot B then attacks with BT12-029; Bot A
+declines Counter and block. Command 146 pauses before a plain security
+Digimon battle against BT11-023 because the judge has not reviewed this
+battle outcome (`RULE_SECURITY_BATTLE_OUTCOME_UNREVIEWED`).
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
