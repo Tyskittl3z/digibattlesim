@@ -93,13 +93,19 @@ ready and queues EX13-069's draw and its own printed lowest-level return.
 The newest record, `game-0000-after-bt12-no-target.json`, checks the
 no-target return, consumes BT12-029's once-per-turn use, and records Bot B's
 decline of EX13-069's optional draw. Bot B then attacks with BT12-029; Bot A
-declines Counter and block. Command 146 pauses before a plain security
-The newest record, `game-0000-after-higher-dp-security.json`, checks that
+declines Counter and block. The record
+`game-0000-after-higher-dp-security.json` checks that
 12,000 DP versus 1,000 DP battle and moves BT11-023 from security to trash.
 Bot B then evolves in breeding and ends its turn. Bot A hatches, plays P-138,
 resolves its search, and ends the turn. Command 159 pauses at Bot B's turn-start
 unsuspend because the judge has not reviewed a live EX13-023 stack's reactions
 in that phase (`RULE_UNSUSPEND_INTERACTION_UNREVIEWED`).
+The newest record, `game-0000-after-turn-start-unsuspend.json`, checks the
+simultaneous turn-start ready step and six queued printed reactions. Command
+160 pauses on BT11-112's memory reaction because the judge currently limits
+that `[Your Turn]` effect to the main phase
+(`RULE_UNSUSPEND_MEMORY_PENDING_MISMATCH`). The record preserves the seed,
+prior choices, and state prefix; its exact replay passed.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
