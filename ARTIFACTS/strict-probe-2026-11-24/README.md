@@ -84,9 +84,12 @@ already used. Bot B declines BT11-112's reaction, and Bot A declines Counter
 and block. The newest record, `game-0000-after-jamming-security-battle.json`,
 checks the 12,000 DP security battle against BT11-032. EX13-019's inherited
 Jamming keeps Bot B's attacker in play, while the checked card moves to
-trash. The attack ends and Bot B digivolves in breeding. Command 138 pauses
-before a battle-area digivolution into BT12-029 because its effects need a
-strict evolution check (`RULE_BATTLE_EVOLUTION_EFFECT_UNREVIEWED`).
+trash. The attack ends and Bot B digivolves in breeding. The latest record,
+`game-0000-after-bt12-evolution.json`, checks the printed special
+digivolution into BT12-029 for 1 memory, draws a card, and queues its
+[When Digivolving] unsuspend. Command 139 pauses before resolving that
+unsuspend because its strict effect check is not installed yet
+(`RULE_EFFECT_CHECK_NOT_INSTALLED`).
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
