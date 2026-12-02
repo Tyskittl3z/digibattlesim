@@ -68,6 +68,9 @@ _EX13_069_START_MAIN = ('[Start of Your Main Phase] If you have a Digimon with [
 _LM_057_SECURITY = ('[Security] Reveal the top 2 cards of your deck. Add 1 red or blue card '
     'among them to the hand. Return the rest to the bottom of the deck. Then, place this '
     'card in the battle area.')
+_LM_056_SECURITY = ('[Security] Reveal the top 2 cards of your deck. Add 1 purple or blue card '
+    'among them to the hand. Return the rest to the bottom of the deck. Then, place this '
+    'card in the battle area.')
 _SECURITY_TAMER_LOCATOR = ('Comprehensive rules v4.3: 3-4-3; 7-1-3; 13-1-6; 13-1-8-1; '
     '13-1-8-2; 13-1-8-4; 15-4; 15-16-2-1; 15-16-10-1 through 15-16-10-2')
 _SECURITY_TAMER_TEXT = '[Security] Play this card without paying the cost.'
@@ -586,7 +589,7 @@ def _resolve_pending(context, before, command, source):
         return _resolve_memory_reaction(context, before, command, source, pending)
     if pending['effect_id'] == 'BT11-112.suspend_reactivation':
         return _resolve_rina_suspension(context, before, command, source, pending)
-    if pending['effect_id'] == 'LM-057.main_search' and pending['field'] == 'security_text':
+    if pending['effect_id'] in ('LM-056.main_search', 'LM-057.main_search') and pending['field'] == 'security_text':
         return _resolve_training_security(context, before, command, source, pending)
     if pending['effect_id'] == 'EX13-022.play_tamer':
         return _resolve_ulforce_tamer(context, before, command, source, pending)
@@ -1829,10 +1832,13 @@ def _resolve_training_security(context, before, command, source, pending):
     attack = state['attack']
     current = state['resolving_option']
     card = context.card(seat, _physical_number(key))
+    printed = (_LM_056_SECURITY if card.number == 'LM-056' else
+        _LM_057_SECURITY if card.number == 'LM-057' else None)
     if (seat != pending['seat'] or pending['id'] != command['args'].get('pending_id')
             or len(state['pending']) != 1 or pending['usage'] != []
-            or card.number != 'LM-057' or card.kind != 'Option'
-            or card.effect_text('security_text') != _LM_057_SECURITY
+            or printed is None or card.kind != 'Option'
+            or pending['effect_id'] != card.number + '.main_search'
+            or card.effect_text('security_text') != printed
             or attack is None or attack['window'] != 'END' or attack['defender'] != seat
             or attack['checked'] != key or current is None or current['seat'] != seat
             or current['stack']['cards'] != [key]
@@ -1848,8 +1854,9 @@ def _resolve_training_security(context, before, command, source, pending):
         raise RuntimeHalt('RULE_SECURITY_SEARCH_SELECTION_INVALID')
     deck = state['zones'][seat]['deck']
     revealed = list(reversed(deck[-2:]))
+    allowed_colors = {'Purple', 'Blue'} if card.number == 'LM-056' else {'Red', 'Blue'}
     eligible = [item for item in revealed if
-        {'Red', 'Blue'}.intersection(context.card(seat, _physical_number(item)).to_dict()['colors'])]
+        allowed_colors.intersection(context.card(seat, _physical_number(item)).to_dict()['colors'])]
     if (len(selected) != (1 if eligible else 0)
             or (selected and selected[0] not in eligible)
             or len(bottom) != len(revealed) - len(selected)
@@ -2306,7 +2313,7 @@ def _confirm_attack(context, before, command, source):
     checked = security[-1]
     card = context.card(defender, _physical_number(checked))
     definition = card.to_dict()
-    if card.number == 'LM-057' and card.kind == 'Option':
+    if card.number in ('LM-056', 'LM-057') and card.kind == 'Option':
         return _confirm_training_security(context, before, command, source, checked, card)
     if (card.number != 'EX13-069' or card.kind != 'Tamer'
             or card.effect_text('security_text') != _SECURITY_TAMER_TEXT
@@ -2353,7 +2360,9 @@ def _confirm_attack(context, before, command, source):
 def _confirm_training_security(context, before, command, source, checked, card):
     state = before['state']
     defender = state['attack']['defender']
-    if (card.effect_text('security_text') != _LM_057_SECURITY
+    printed = (_LM_056_SECURITY if card.number == 'LM-056' else
+        _LM_057_SECURITY if card.number == 'LM-057' else None)
+    if (printed is None or card.effect_text('security_text') != printed
             or state['resolving_option'] is not None or state['pending']
             or checked != state['zones'][defender]['security'][-1]):
         raise RuntimeHalt('RULE_SECURITY_OPTION_TEXT_UNREVIEWED: ' + checked)
@@ -2368,7 +2377,7 @@ def _confirm_training_security(context, before, command, source, checked, card):
     new['attack']['checked'] = checked
     new['attack']['window'] = 'END'
     new['effect_sequence'] += 1
-    effect = 'LM-057.main_search'
+    effect = card.number + '.main_search'
     new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
         'seat': defender, 'source': checked, 'effect_id': effect,
         'field': 'security_text', 'instance': instance, 'depth': 0,
@@ -2378,7 +2387,7 @@ def _confirm_training_security(context, before, command, source, checked, card):
         'security_effect': effect, 'attacker_deleted': False,
         'security_card_deleted': False, 'source': {
             'url': official['url'], 'sha256': official['sha256'],
-            'locator': '#LM-057 exact printed Security search and placement'},
+            'locator': '#' + card.number + ' exact printed Security search and placement'},
         'full_match_credit': 0}
 
 

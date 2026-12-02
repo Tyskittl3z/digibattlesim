@@ -72,8 +72,11 @@ record, `game-0000-after-attack-inherited-unsuspend.json`, checks command
 117: EX13-022 readies its Digimon, queuing inherited P-138 memory and
 EX13-069 draw. The newest record, `game-0000-after-promo-unsuspend-memory.json`,
 checks P-138's printed memory gain and Bot A's Counter and block declines.
-It pauses at command 122 before checking
-LM-056 in Bot A's security (`RULE_SECURITY_CARD_UNREVIEWED`).
+The latest record, `game-0000-after-image-training-security.json`, checks
+LM-056's printed Security search for a purple or blue card and places it in
+the battle area. After that attack ends, Bot B declares another attack and
+Bot A again declines Counter and block. Command 129 pauses before checking
+LM-034 in Bot A's security (`RULE_SECURITY_CARD_UNREVIEWED`).
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

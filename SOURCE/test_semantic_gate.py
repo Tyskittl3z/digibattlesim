@@ -1276,6 +1276,28 @@ class SemanticGateTests(unittest.TestCase):
         self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
         self.assertEqual(runtime.snapshot(), before)
 
+    def test_image_training_security_queues_printed_search(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-promo-unsuspend-memory.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'CONFIRM_ATTACK', 'B', command['args'], ROOT))
+        self.assertEqual(result['checked_card'], 'A:LM-056#1')
+        self.assertEqual(result['security_effect'], 'LM-056.main_search')
+        self.assertEqual([effect['effect_id'] for effect in trial.state.pending],
+            ['LM-056.main_search'])
+        self.assertEqual(trial.state.attack['window'], 'END')
+        self.assertEqual(receipt['checker'], 'CONFIRM_ATTACK')
+        self.assertEqual(runtime.snapshot(), before)
+
     def test_encountered_memory_reactions_each_gain_one_and_consume_once(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
         record = json.loads((path / 'game-0000-after-egg.json').read_bytes())
