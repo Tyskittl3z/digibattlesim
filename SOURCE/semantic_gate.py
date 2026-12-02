@@ -2064,10 +2064,12 @@ def _declare_attack(context, before, command, source):
                 text = context.card(owner, _physical_number(physical)).effect_text(field)
                 known_suspension = (_physical_number(physical) == 'BT11-112'
                     and field == 'main_text' and _BT11_112_SUSPEND in text.splitlines())
+                inherited_number = _physical_number(physical)
                 known_inherited = (owner == seat and other_key == key
-                    and _physical_number(physical) == 'EX13-022'
-                    and field == 'inherited_text' and text == _EX13_022_INHERIT
-                    and 'Veedramon' in context.card(seat, _physical_number(top)).name)
+                    and field == 'inherited_text'
+                    and 'Veedramon' in context.card(seat, _physical_number(top)).name
+                    and (inherited_number == 'EX13-022' and text == _EX13_022_INHERIT
+                        or inherited_number == 'BT22-023' and text == _BT22_023_INHERIT))
                 for line in text.splitlines():
                     trigger = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
                     if not re.search(r'\bwhen\b.*\bsuspend\w*\b', trigger, re.I):
@@ -2081,10 +2083,17 @@ def _declare_attack(context, before, command, source):
                     if not (known_suspension or known_inherited):
                         raise RuntimeHalt('RULE_ATTACK_ORIENTATION_EFFECT_UNREVIEWED: ' + physical)
                 if known_inherited:
-                    effect = 'EX13-022.inherited_unsuspend'
+                    if (inherited_number == 'BT22-023' and not any(
+                            context.card(seat, _physical_number(item['cards'][-1])).kind == 'Tamer'
+                            and 'Blue' in context.card(seat,
+                                _physical_number(item['cards'][-1])).to_dict()['colors']
+                            for item in state['battle'][seat].values())):
+                        continue
+                    effect = inherited_number + '.inherited_unsuspend'
                     usage = [state['turn'], seat, physical, effect]
                     if usage not in state['once_used']:
-                        inherited_reactions.append((physical, other_stack['instance_id'], usage))
+                        inherited_reactions.append((physical, other_stack['instance_id'], usage,
+                            effect))
                 if known_suspension and owner == seat and 'Veedramon' in context.card(seat, _physical_number(top)).name:
                     suspension_observers.append((physical, other_stack['instance_id']))
                 if (other_key != key and owner == seat
@@ -2111,9 +2120,8 @@ def _declare_attack(context, before, command, source):
         'block_used': False, 'checked': None}
     result = {'attacker': key, 'target': 'PLAYER', 'window': 'COUNTER', 'full_match_credit': 0}
     triggered = []
-    for physical, instance, usage in inherited_reactions:
+    for physical, instance, usage, effect in inherited_reactions:
         new['effect_sequence'] += 1
-        effect = 'EX13-022.inherited_unsuspend'
         new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
             'seat': seat, 'source': physical, 'effect_id': effect,
             'field': 'inherited_text', 'instance': instance, 'depth': 0,
