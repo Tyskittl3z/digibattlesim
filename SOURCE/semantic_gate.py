@@ -40,6 +40,7 @@ _BT22_023_RETURN = ("[On Play] [When Digivolving] Return 1 of your opponent's le
     'or lower Digimon to the bottom of the deck.')
 _BT22_023_INHERIT = ('[All Turns] [Once Per Turn] When this Digimon with [Veedramon] '
     'in its name suspends, if you have a blue Tamer, this Digimon may unsuspend.')
+_BT12_029_UNSUSPEND = '[When Digivolving] Unsuspend this Digimon or 1 of your blue Tamers.'
 _EX13_023_ORIENTATION = ('[On Play] [When Digivolving] [When Attacking] [Once Per Turn] '
     '1 of your Digimon may change orientation.')
 _EX13_023_RETURN = ("[On Play] [When Digivolving] You may return all of your opponent's "
@@ -1944,6 +1945,8 @@ def _battle_evolution(context, before, command, source):
     elif definition.number == 'EX13-023' and lines == [_EX13_023_ORIENTATION,
                                                        _EX13_023_RETURN]:
         effects = ['EX13-023.orientation', 'EX13-023.return_fewest']
+    elif definition.number == 'BT12-029' and lines == [_BT12_029_UNSUSPEND]:
+        effects = ['BT12-029.when_digivolving_unsuspend']
     elif lines:
         raise RuntimeHalt('RULE_BATTLE_EVOLUTION_EFFECT_UNREVIEWED: ' + target)
     else:
