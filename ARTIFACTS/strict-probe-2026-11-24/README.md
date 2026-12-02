@@ -106,6 +106,13 @@ simultaneous turn-start ready step and six queued printed reactions. Command
 that `[Your Turn]` effect to the main phase
 (`RULE_UNSUSPEND_MEMORY_PENDING_MISMATCH`). The record preserves the seed,
 prior choices, and state prefix; its exact replay passed.
+The newer record, `game-0000-after-bt11-turn-unsuspend-memory.json`, checks
+that reaction during the unsuspend phase: Bot B gains 1 memory and the second
+queued trigger from the same once-per-turn source is removed. Command 161
+pauses on BT12-029's printed lowest-level return targeting A:P-138#3. The
+judge has reviewed the no-target branch but not this live target branch
+(`RULE_BT12_RETURN_NO_TARGET_UNREVIEWED`). Its exact replay and prefix
+comparison passed.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
