@@ -81,8 +81,12 @@ Security placement and closes that attack. Bot B then declares another
 attack. The latest record, `game-0000-after-used-inherited-attack.json`,
 checks that declaration while BT22-023's once-per-turn inherited effect is
 already used. Bot B declines BT11-112's reaction, and Bot A declines Counter
-and block. Command 135 pauses before checking BT11-032 in Bot A's security
-(`RULE_SECURITY_CARD_UNREVIEWED`).
+and block. The newest record, `game-0000-after-jamming-security-battle.json`,
+checks the 12,000 DP security battle against BT11-032. EX13-019's inherited
+Jamming keeps Bot B's attacker in play, while the checked card moves to
+trash. The attack ends and Bot B digivolves in breeding. Command 138 pauses
+before a battle-area digivolution into BT12-029 because its effects need a
+strict evolution check (`RULE_BATTLE_EVOLUTION_EFFECT_UNREVIEWED`).
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
