@@ -581,7 +581,8 @@ def _resolve_pending(context, before, command, source):
         return _resolve_blocker_evade_grant(context, before, command, source, pending)
     if pending['effect_id'] == 'EX13-002.tamer_play_unsuspend':
         return _resolve_egg_unsuspend(context, before, command, source, pending)
-    if pending['effect_id'] in ('EX1-013.unsuspend_memory', 'BT11-112.unsuspend_memory'):
+    if pending['effect_id'] in ('EX1-013.unsuspend_memory',
+                                'P-138.unsuspend_memory', 'BT11-112.unsuspend_memory'):
         return _resolve_memory_reaction(context, before, command, source, pending)
     if pending['effect_id'] == 'BT11-112.suspend_reactivation':
         return _resolve_rina_suspension(context, before, command, source, pending)
@@ -871,7 +872,9 @@ def _resolve_memory_reaction(context, before, command, source, pending):
     stack = next((item for item in state['battle'][seat].values()
                   if key in (item['cards'][-1:] if tamer else item['cards'][:-1])), None)
     definition = context.card(seat, _physical_number(key))
-    expected_text = _BT11_112_UNSUSPEND if tamer else _EX1_013_UNSUSPEND
+    expected_text = (_BT11_112_UNSUSPEND if tamer else
+        _P_138_UNSUSPEND if effect_id == 'P-138.unsuspend_memory' else
+        _EX1_013_UNSUSPEND)
     expected_usage = ([state['turn'], seat, key, pending['instance'], effect_id]
                       if tamer else [state['turn'], seat, key, effect_id])
     if (seat != state['active'] or seat != pending['seat']
@@ -880,6 +883,12 @@ def _resolve_memory_reaction(context, before, command, source, pending):
             or pending['field'] != field or stack is None
             or stack['instance_id'] != pending['instance']
             or expected_text not in definition.effect_text(field).splitlines()
+            or (effect_id == 'P-138.unsuspend_memory' and pending['trigger'] != {
+                'kind': 'ORIENTATION_CHANGED', 'entity': stack['cards'][-1],
+                'name_at_trigger': context.card(seat,
+                    _physical_number(stack['cards'][-1])).name,
+                'phase': state['phase'], 'suspended_before': True,
+                'suspended_after': False})
             or pending['usage'] != expected_usage or expected_usage in state['once_used']
             or state['phase'] != 'MAIN'):
         raise RuntimeHalt('RULE_UNSUSPEND_MEMORY_PENDING_MISMATCH: ' + effect_id)
