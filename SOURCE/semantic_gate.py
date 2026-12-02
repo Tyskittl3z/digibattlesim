@@ -2604,7 +2604,7 @@ def _confirm_plain_security_digimon(context, before, command, source,
         if field != 'inherited_text' or text != _INHERITED_JAMMING:
             raise RuntimeHalt('RULE_SECURITY_JAMMING_SOURCE_UNREVIEWED: ' + physical)
         jamming_sources.append(physical)
-    if len(jamming_sources) != 1 or attacker_dp > security_dp:
+    if len(jamming_sources) > 1 or (attacker_dp <= security_dp and not jamming_sources):
         raise RuntimeHalt('RULE_SECURITY_BATTLE_OUTCOME_UNREVIEWED: ' + checked)
     expected = copy.deepcopy(before)
     new = expected['state']
