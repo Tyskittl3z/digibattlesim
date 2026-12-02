@@ -220,6 +220,93 @@ def _queue_reviewed_phase(new, seat, timing, effects):
             'trigger': {'kind': timing, 'phase': new['phase']}, 'usage': []})
 
 
+def _queue_turn_unsuspend(new, seat, source, effect, field, instance, trigger, usage):
+    new['effect_sequence'] += 1
+    new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
+        'seat': seat, 'source': source, 'effect_id': effect, 'field': field,
+        'instance': instance, 'depth': 0, 'trigger': trigger, 'usage': usage})
+
+
+def _turn_unsuspend_reactions(context, state, new, seat, changed):
+    """Check printed turn-start unsuspend triggers against the changed cards."""
+    for key, stack in changed:
+        top = stack['cards'][-1]
+        definition = context.card(seat, _physical_number(top))
+        is_digimon = definition.kind == 'Digimon'
+        for owner in ('A', 'B'):
+            for observer in state['battle'][owner].values():
+                for index, physical in enumerate(observer['cards']):
+                    field = ('main_text' if index == len(observer['cards']) - 1
+                             else 'inherited_text')
+                    text = context.card(owner, _physical_number(physical)).effect_text(field)
+                    for line in text.splitlines():
+                        clause = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
+                        if not re.search(r'\bwhen\b.*\bunsuspend\w*\b', clause, re.I):
+                            continue
+                        if (not is_digimon and 'Digimon' in clause
+                                or is_digimon and 'Digimon' not in clause):
+                            continue
+                        if ('[Your Turn]' in line and owner != state['active']
+                                or owner != seat and re.search(r'\byour\b[^,.]*\bDigimon\b', clause, re.I)
+                                and "opponent's Digimon" not in clause
+                                or observer is not stack
+                                and re.search(r'\bthis Digimon\b.*\bunsuspend\w*\b', clause, re.I)):
+                            continue
+                        number = _physical_number(physical)
+                        known = (is_digimon and owner == seat and (
+                            field == 'inherited_text' and observer is stack and (
+                                number == 'P-138' and text == _P_138_UNSUSPEND
+                                or number == 'EX1-013' and text == _EX1_013_UNSUSPEND)
+                            or field == 'main_text' and observer is not stack and (
+                                number == 'EX13-069' and _EX13_069_UNSUSPEND in text.splitlines()
+                                or number == 'BT11-112' and _BT11_112_UNSUSPEND in text.splitlines())
+                            or field == 'main_text' and observer is stack and number == 'BT12-029'
+                            and _BT12_029_RETURN in text.splitlines()))
+                        if not known:
+                            raise RuntimeHalt('RULE_UNSUSPEND_REACTION_UNREVIEWED: ' + physical)
+        if not is_digimon:
+            continue
+        for physical in stack['cards'][:-1]:
+            number = _physical_number(physical)
+            text = context.card(seat, number).effect_text('inherited_text')
+            if number == 'P-138' and text == _P_138_UNSUSPEND:
+                effect = 'P-138.unsuspend_memory'
+                usage = [state['turn'], seat, physical, effect]
+                if usage not in state['once_used']:
+                    _queue_turn_unsuspend(new, seat, physical, effect, 'inherited_text',
+                        stack['instance_id'], {'kind': 'ORIENTATION_CHANGED', 'entity': top,
+                            'name_at_trigger': definition.name, 'phase': 'UNSUSPEND',
+                            'suspended_before': True, 'suspended_after': False}, usage)
+        for observer_key, observer in state['battle'][seat].items():
+            if observer is stack:
+                continue
+            number = _physical_number(observer_key)
+            text = context.card(seat, number).effect_text('main_text')
+            if number == 'EX13-069' and _EX13_069_UNSUSPEND in text.splitlines():
+                effect, usage = 'EX13-069.unsuspend_draw', []
+            elif (number == 'BT11-112' and _BT11_112_UNSUSPEND in text.splitlines()
+                    and 'Blue' in definition.to_dict()['colors']):
+                effect = 'BT11-112.unsuspend_memory'
+                usage = [state['turn'], seat, observer_key, observer['instance_id'], effect]
+                if usage in state['once_used']:
+                    continue
+            else:
+                continue
+            _queue_turn_unsuspend(new, seat, observer_key, effect, 'main_text',
+                observer['instance_id'], {'kind': 'DIGIMON_UNSUSPENDED', 'entity': top,
+                    'name_at_trigger': definition.name, 'suspended_before': True,
+                    'suspended_after': False}, usage)
+        if _physical_number(top) == 'BT12-029':
+            if _BT12_029_RETURN not in definition.effect_text('main_text').splitlines():
+                raise RuntimeHalt('RULE_BT12_UNSUSPEND_TEXT_MISMATCH')
+            effect = 'BT12-029.unsuspend_return_lowest'
+            usage = [state['turn'], seat, top, effect]
+            if usage not in state['once_used']:
+                _queue_turn_unsuspend(new, seat, top, effect, 'main_text',
+                    stack['instance_id'], {'kind': 'ORIENTATION_CHANGED', 'entity': top,
+                        'suspended_before': True, 'suspended_after': False}, usage)
+
+
 def _advance_phase(context, before, command, source):
     state = _ordinary_window(before, command)
     seat = command['seat']
@@ -231,24 +318,16 @@ def _advance_phase(context, before, command, source):
         _quiet_timing(context, state, seat, 'Start of Your Turn')
         new['phase'] = 'TURN_START_EFFECTS'
     elif phase == 'TURN_START_EFFECTS':
+        changed = []
         for key, stack in state['battle'][seat].items():
             _reviewed_attack_statuses(context, state, seat, key, stack)
-            if stack['suspended']:
-                if context.card(seat, _physical_number(stack['cards'][-1])).kind != 'Tamer':
-                    raise RuntimeHalt('RULE_UNSUSPEND_INTERACTION_UNREVIEWED: ' + key)
-                for owner in ('A', 'B'):
-                    for observer in state['battle'][owner].values():
-                        for index, physical in enumerate(observer['cards']):
-                            field = ('main_text' if index == len(observer['cards']) - 1
-                                     else 'inherited_text')
-                            text = context.card(owner, _physical_number(physical)).effect_text(field)
-                            for line in text.splitlines():
-                                clause = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
-                                if (clause.startswith('When ') and 'unsuspend' in clause.lower()
-                                        and 'Digimon' not in clause):
-                                    raise RuntimeHalt('RULE_TAMER_UNSUSPEND_OBSERVER_UNREVIEWED: ' + physical)
+            if stack['suspended'] and not stack['statuses'].get('cannot_unsuspend', False):
+                changed.append((key, stack))
                 new['battle'][seat][key]['suspended'] = False
-        new['phase'] = 'DRAW'
+        new['phase'] = 'UNSUSPEND'
+        _turn_unsuspend_reactions(context, state, new, seat, changed)
+        if not new['pending']:
+            new['phase'] = 'DRAW'
     elif phase == 'UNSUSPEND':
         new['phase'] = 'DRAW'
     elif phase == 'DRAW':
