@@ -120,6 +120,12 @@ Comprehensive Rules v4.4 section 4-7-8. Command 162 pauses on Bot B choosing
 to pay EX13-069's unsuspend draw during the unsuspend phase
 (`RULE_RINA_DRAW_PENDING_MISMATCH`). The 160 earlier successful commands,
 retry selection, and before-state match the prior record; exact replay passed.
+The newer record, `game-0000-after-turn-unsuspend-rina-draw.json`, checks
+EX13-069's `[Your Turn]` reaction in the unsuspend phase: its Tamer suspends,
+Bot B draws a card, and the printed After continuation is queued. Command
+163 pauses on Bot B declining that continuation because the judge currently
+limits its phase to main (`RULE_RINA_EVOLUTION_PENDING_MISMATCH`). The saved
+record exactly replays and its prefix comparison passed.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

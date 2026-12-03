@@ -1,0 +1,26 @@
+{
+  "comparison_scope": "Same seed, prior selections and snapshots; excludes source-dependent execution_id and resolved-only decision outcome fields.",
+  "current_command_count": 163,
+  "current_file": "game-0000-after-turn-unsuspend-rina-draw.json",
+  "current_halt_reason": "RULE_RINA_EVOLUTION_PENDING_MISMATCH",
+  "current_record_sha256": "c32d0fc1cb5940f583879baecd4dc1389dfa3d8e939e379b13f41f45c12707a8",
+  "fact_finding_credit": 0,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "previous_file": "game-0000-after-bt12-return-to-hand.json",
+  "previous_record_sha256": "10e456319bacf16e902755a89e68db850622ef3b5d64b08b4fa4255562fd1c1b",
+  "retried_before_state_sha256": "2c7370f9955b091d3ecc62678ac463e7110657b11f6ef4097dc588308b00360a",
+  "retried_command_number": 162,
+  "retried_selection": {
+    "args": {
+      "choice": true,
+      "pending_id": "effect-55"
+    },
+    "command": "RESOLVE_PENDING",
+    "seat": "B"
+  },
+  "retried_status": "EXPERIMENTAL_RESOLVED",
+  "schema": "strict-probe-prefix-comparison-v1",
+  "seed": 8204123595783142766,
+  "unchanged_successful_prefix": 161
+}
