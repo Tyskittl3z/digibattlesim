@@ -1848,10 +1848,13 @@ def _resolve_ulforce_orientation(context, before, command, source, pending):
         target_top = target['cards'][-1]
         target_card = context.card(seat, _physical_number(target_top))
         inherited = [physical for physical in target['cards'][:-1]
-            if 'suspend' in context.card(seat, _physical_number(physical))
-                .effect_text('inherited_text').lower().replace('unsuspend', '')]
-        if (len(inherited) != 1 or _physical_number(inherited[0]) != 'BT22-023'
-                or context.card(seat, 'BT22-023').effect_text('inherited_text') != _BT22_023_INHERIT
+            if re.search(r'\bWhen\b[^,.]*\b(?:suspends|becomes suspended)\b',
+                context.card(seat, _physical_number(physical)).effect_text('inherited_text'), re.I)]
+        inherited_number = _physical_number(inherited[0]) if len(inherited) == 1 else None
+        inherited_text = (_BT22_023_INHERIT if inherited_number == 'BT22-023'
+            else _EX13_022_INHERIT if inherited_number == 'EX13-022' else None)
+        if (inherited_text is None
+                or context.card(seat, inherited_number).effect_text('inherited_text') != inherited_text
                 or 'Veedramon' not in target_card.name):
             raise RuntimeHalt('RULE_ULFORCE_TARGET_SUSPENSION_UNREVIEWED')
         rina = []
@@ -1871,7 +1874,7 @@ def _resolve_ulforce_orientation(context, before, command, source, pending):
         new['pending'] = [item for item in state['pending'] if item['id'] != pending['id']]
         new['once_used'] = sorted(state['once_used'] + [usage])
         new['battle'][seat][choice]['suspended'] = True
-        effect = 'BT22-023.inherited_unsuspend'
+        effect = inherited_number + '.inherited_unsuspend'
         child_usage = [state['turn'], seat, inherited[0], effect]
         if child_usage not in state['once_used']:
             new['effect_sequence'] += 1
