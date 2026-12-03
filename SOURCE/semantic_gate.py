@@ -688,7 +688,7 @@ def _resolve_pending(context, before, command, source):
     if pending['effect_id'] == 'BT12-029.when_digivolving_unsuspend':
         return _resolve_bt12_unsuspend(context, before, command, source, pending)
     if pending['effect_id'] == 'BT12-029.unsuspend_return_lowest':
-        return _resolve_bt12_return_no_target(context, before, command, source, pending)
+        return _resolve_bt12_return_checked(context, before, command, source, pending)
     if pending['effect_id'] == 'EX13-023.orientation':
         return _resolve_ulforce_orientation(context, before, command, source, pending)
     if pending['effect_id'] in ('BT22-023.inherited_unsuspend',
@@ -1628,7 +1628,7 @@ def _resolve_bt12_unsuspend(context, before, command, source, pending):
         'processing': 'UNSUSPEND_PRINTED_CHOICE'}
 
 
-def _resolve_bt12_return_no_target(context, before, command, source, pending):
+def _resolve_bt12_return_checked(context, before, command, source, pending):
     state = before['state']
     seat, key = command['seat'], pending['source']
     opponent = 'B' if seat == 'A' else 'A'
@@ -1641,11 +1641,20 @@ def _resolve_bt12_return_no_target(context, before, command, source, pending):
         for item in state['battle'][seat].values())
     ulforce_source = (stack is not None and any('UlforceVeedramon' in context.card(
         seat, _physical_number(physical)).name for physical in stack['cards'][:-1]))
-    opponent_digimon = any(context.card(opponent,
-        _physical_number(item['cards'][-1])).kind == 'Digimon'
-        for item in state['battle'][opponent].values())
+    levels = {}
+    for target, item in state['battle'][opponent].items():
+        card = context.card(opponent, _physical_number(item['cards'][-1]))
+        if card.kind != 'Digimon':
+            continue
+        level = card.to_dict()['level']
+        if type(level) is not int:
+            raise RuntimeHalt('RULE_BT12_RETURN_LEVEL_UNREVIEWED: ' + target)
+        levels[target] = level
+    minimum = min(levels.values(), default=None)
+    eligible = {target for target, level in levels.items() if level == minimum}
+    choice = command['args'].get('choice')
     if (seat != state['active'] or seat != pending['seat']
-            or state['phase'] != 'MAIN' or state['attack'] is not None
+            or state['phase'] not in ('MAIN', 'UNSUSPEND') or state['attack'] is not None
             or pending['id'] != command['args'].get('pending_id')
             or pending['field'] != 'main_text' or stack is None
             or stack['instance_id'] != pending['instance']
@@ -1655,14 +1664,53 @@ def _resolve_bt12_return_no_target(context, before, command, source, pending):
                 'entity': key, 'suspended_before': True, 'suspended_after': False}
             or stack['suspended'] or pending['usage'] != usage
             or usage in state['once_used'] or not (blue_tamer or ulforce_source)
-            or opponent_digimon or command['args'].get('choice') is not None):
-        raise RuntimeHalt('RULE_BT12_RETURN_NO_TARGET_UNREVIEWED')
+            or choice not in (eligible if eligible else {None})):
+        raise RuntimeHalt('RULE_BT12_RETURN_TARGET_UNREVIEWED')
     expected = copy.deepcopy(before)
     new = expected['state']
-    new['pending'] = [item for item in state['pending'] if item['id'] != pending['id']]
+    new['pending'] = [item for item in state['pending']
+        if item['id'] != pending['id'] and item['usage'] != usage]
     new['once_used'] = sorted(state['once_used'] + [usage])
-    return expected, {'processing': 'CONDITION_OR_TARGET_UNAVAILABLE',
-        'returned': None, 'trashed_sources': [],
+    if choice is None:
+        return expected, {'processing': 'CONDITION_OR_TARGET_UNAVAILABLE',
+            'returned': None, 'trashed_sources': [],
+            'once_per_turn_consumed': True, 'full_match_credit': 0}
+    target = state['battle'][opponent][choice]
+    _reviewed_attack_statuses(context, state, opponent, choice, target)
+    if target['statuses']:
+        raise RuntimeHalt('RULE_BT12_RETURN_TARGET_STATUS_UNREVIEWED: ' + choice)
+    for physical in target['cards']:
+        definition = context.card(opponent, _physical_number(physical))
+        raw = definition.to_dict()
+        special = json.dumps(raw.get('special_conditions', {}), sort_keys=True)
+        if (re.search(r'\b(?:Overflow|Decode|Partition)\b',
+                definition.effect_text('main_text') + '\n' +
+                definition.effect_text('inherited_text') + '\n' + special, re.I)
+                or re.search(r'\b(?:leave|leaves|return|trash)\b', special, re.I)):
+            raise RuntimeHalt('RULE_BT12_RETURN_LEAVE_KEYWORD_UNREVIEWED: ' + physical)
+    for owner in ('A', 'B'):
+        for observer in state['battle'][owner].values():
+            for index, physical in enumerate(observer['cards']):
+                field = ('main_text' if index == len(observer['cards']) - 1
+                         else 'inherited_text')
+                text = context.card(owner, _physical_number(physical)).effect_text(field)
+                for line in text.splitlines():
+                    clause = re.sub(r'^(?:\[[^\]]+\]\s*)+', '', line).split(',', 1)[0]
+                    if (re.search(r'\b(?:would leave|leaves the battle area|when\b[^,.]*\breturned?)\b',
+                            clause, re.I)
+                            or re.search(r'\b(?:can.t|cannot|doesn.t|does not)\b[^,.]*'
+                                r'\b(?:leave|return|affected)\b', line, re.I)):
+                        if observer is not target and re.search(r'\bthis Digimon\b', clause):
+                            continue
+                        raise RuntimeHalt('RULE_BT12_RETURN_DEPENDENCY_UNREVIEWED: ' + physical)
+    new['battle'][opponent].pop(choice)
+    top, sources = target['cards'][-1], target['cards'][:-1]
+    new['zones'][opponent]['hand'].append(top)
+    new['zones'][opponent]['trash'].extend(sources)
+    return expected, {'processing': 'RETURN_LOWEST_LEVEL_DIGIMON_TO_HAND',
+        'returned': top, 'trashed_sources': sources,
+        'steps': [{'operation': 'RETURN_DIGIMON_TO_HAND', 'owner': opponent,
+            'card': top, 'trashed_sources': sources}],
         'once_per_turn_consumed': True, 'full_match_credit': 0}
 
 
