@@ -1398,7 +1398,7 @@ def _resolve_rina_draw(context, before, command, source, pending):
                 'entity': changed['cards'][-1],
                 'name_at_trigger': context.card(seat, _physical_number(changed['cards'][-1])).name,
                 'suspended_before': True, 'suspended_after': False}
-            or state['phase'] != 'MAIN'):
+            or state['phase'] not in ('MAIN', 'UNSUSPEND')):
         raise RuntimeHalt('RULE_RINA_DRAW_PENDING_MISMATCH')
     choice = command['args'].get('choice')
     if type(choice) is not bool:
