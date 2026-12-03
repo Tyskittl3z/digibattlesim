@@ -1,0 +1,26 @@
+{
+  "comparison_scope": "Same seed, prior selections and snapshots; excludes source-dependent execution_id and resolved-only decision outcome fields.",
+  "current_command_count": 162,
+  "current_file": "game-0000-after-bt12-return-to-hand.json",
+  "current_halt_reason": "RULE_RINA_DRAW_PENDING_MISMATCH",
+  "current_record_sha256": "10e456319bacf16e902755a89e68db850622ef3b5d64b08b4fa4255562fd1c1b",
+  "fact_finding_credit": 0,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "previous_file": "game-0000-after-bt11-turn-unsuspend-memory.json",
+  "previous_record_sha256": "3902381f52f4a42ebf6c9ab7db3f4baf3fdce19d635e8d07f7df1517a51787a4",
+  "retried_before_state_sha256": "fb8bdf5631f4a302d33d317e2a32f0d4cdeb0b4e6919f6f44e1b8a4a7374c450",
+  "retried_command_number": 161,
+  "retried_selection": {
+    "args": {
+      "choice": "A:P-138#3",
+      "pending_id": "effect-60"
+    },
+    "command": "RESOLVE_PENDING",
+    "seat": "B"
+  },
+  "retried_status": "EXPERIMENTAL_RESOLVED",
+  "schema": "strict-probe-prefix-comparison-v1",
+  "seed": 8204123595783142766,
+  "unchanged_successful_prefix": 160
+}

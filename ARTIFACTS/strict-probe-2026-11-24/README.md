@@ -113,6 +113,13 @@ pauses on BT12-029's printed lowest-level return targeting A:P-138#3. The
 judge has reviewed the no-target branch but not this live target branch
 (`RULE_BT12_RETURN_NO_TARGET_UNREVIEWED`). Its exact replay and prefix
 comparison passed.
+The newest record, `game-0000-after-bt12-return-to-hand.json`, verifies
+BT12-029's lowest-level return: A:P-138#3 leaves the battle area and goes
+to Bot A's hand. The printed source-stack rule was checked against
+Comprehensive Rules v4.4 section 4-7-8. Command 162 pauses on Bot B choosing
+to pay EX13-069's unsuspend draw during the unsuspend phase
+(`RULE_RINA_DRAW_PENDING_MISMATCH`). The 160 earlier successful commands,
+retry selection, and before-state match the prior record; exact replay passed.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
