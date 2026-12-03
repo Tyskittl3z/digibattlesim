@@ -133,6 +133,12 @@ through draw, breeding promotion, and battle evolution. Command 171 pauses
 on a live EX13-023 orientation choice to suspend Bot B's BT12-029 stack
 (`RULE_ULFORCE_TARGET_SUSPENSION_UNREVIEWED`). The same seed, earlier choices,
 and states passed prefix comparison; exact replay passed.
+The newest record, `game-0000-after-ex13-other-stack-suspend.json`, checks
+EX13-023 suspending the BT12-029 stack and queues its inherited EX13-022
+unsuspend and BT11-112's suspension reaction. Command 172 pauses when Bot B
+chooses to pay BT11-112 to reactivate BT12-029's current [When Digivolving]
+unsuspend effect (`RULE_RINA_PAID_CHOICE_UNREVIEWED`). Its prefix comparison
+and exact replay passed.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
