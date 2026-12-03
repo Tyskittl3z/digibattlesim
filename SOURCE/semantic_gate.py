@@ -1283,7 +1283,7 @@ def _resolve_rina_evolution(context, before, command, source, pending):
             or trigger.get('paid_instance') != tamer['instance_id']
             or trigger.get('suspension_paid') is not True
             or trigger.get('draw_completed') is not True
-            or state['phase'] != 'MAIN'):
+            or state['phase'] not in ('MAIN', 'UNSUSPEND')):
         raise RuntimeHalt('RULE_RINA_EVOLUTION_PENDING_MISMATCH')
     choice = command['args'].get('choice')
     expected = copy.deepcopy(before)
