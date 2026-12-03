@@ -126,6 +126,13 @@ Bot B draws a card, and the printed After continuation is queued. Command
 163 pauses on Bot B declining that continuation because the judge currently
 limits its phase to main (`RULE_RINA_EVOLUTION_PENDING_MISMATCH`). The saved
 record exactly replays and its prefix comparison passed.
+The latest record, `game-0000-after-rina-after-decline.json`, verifies Bot B's
+decline of the After evolution during unsuspend. The second EX13-069 reaction
+has no payable suspension cost, P-138 gains 1 memory, and the turn proceeds
+through draw, breeding promotion, and battle evolution. Command 171 pauses
+on a live EX13-023 orientation choice to suspend Bot B's BT12-029 stack
+(`RULE_ULFORCE_TARGET_SUSPENSION_UNREVIEWED`). The same seed, earlier choices,
+and states passed prefix comparison; exact replay passed.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
