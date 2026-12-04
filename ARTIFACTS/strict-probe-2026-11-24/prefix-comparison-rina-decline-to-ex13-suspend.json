@@ -1,0 +1,26 @@
+{
+  "comparison_scope": "Same seed, prior selections and snapshots; excludes source-dependent execution_id and resolved-only decision outcome fields.",
+  "current_command_count": 172,
+  "current_file": "game-0000-after-ex13-other-stack-suspend.json",
+  "current_halt_reason": "RULE_RINA_PAID_CHOICE_UNREVIEWED",
+  "current_record_sha256": "937850df16fcd720730703189b5536830b7405d5156b0d502acfbcb79c026022",
+  "fact_finding_credit": 0,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "previous_file": "game-0000-after-rina-after-decline.json",
+  "previous_record_sha256": "6e19b81258312039ab30f22586ab17c7bf3e5ba26b2152ecf0c4bfe1b34be9c2",
+  "retried_before_state_sha256": "fdcbee1cc26ac4a0c93a3c07ec7a6946abce0b55540d37d9f0d2e78e1060a4d3",
+  "retried_command_number": 171,
+  "retried_selection": {
+    "args": {
+      "choice": "B:BT12-029#1",
+      "pending_id": "effect-63"
+    },
+    "command": "RESOLVE_PENDING",
+    "seat": "B"
+  },
+  "retried_status": "EXPERIMENTAL_RESOLVED",
+  "schema": "strict-probe-prefix-comparison-v1",
+  "seed": 8204123595783142766,
+  "unchanged_successful_prefix": 170
+}

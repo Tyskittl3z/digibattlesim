@@ -1,0 +1,25 @@
+test_ex8_must_take_both_available_targets (test_search_effects.ExtendedSearchTests.test_ex8_must_take_both_available_targets) ... ok
+test_new_search_cards_do_not_expose_deck_without_activation (test_search_effects.ExtendedSearchTests.test_new_search_cards_do_not_expose_deck_without_activation) ... ok
+test_printed_text_fields_only (test_search_effects.ExtendedSearchTests.test_printed_text_fields_only) ... ok
+test_absent_categories (test_search_effects.SearchTests.test_absent_categories) ... ok
+test_choices_are_public_and_do_not_mutate (test_search_effects.SearchTests.test_choices_are_public_and_do_not_mutate) ... ok
+test_exact_cards_and_explicit_bottom_order (test_search_effects.SearchTests.test_exact_cards_and_explicit_bottom_order) ... ok
+test_invalid_choices_roll_back (test_search_effects.SearchTests.test_invalid_choices_roll_back) ... ok
+test_module_available (test_search_effects.SearchTests.test_module_available) ... ok
+test_overlapping_slots (test_search_effects.SearchTests.test_overlapping_slots) ... ok
+test_short_and_empty_deck (test_search_effects.SearchTests.test_short_and_empty_deck) ... ok
+test_recorded_check_offers_blue_small_trash_card_and_adds_option_to_hand (test_security_blue_scramble.BlueScrambleSecurityTests.test_recorded_check_offers_blue_small_trash_card_and_adds_option_to_hand) ... ok
+test_p104_check_places_option_without_main_search (test_security_mental_training.SecurityOptionTests.test_p104_check_places_option_without_main_search) ... ok
+test_actual_security_play_preserves_card_and_waits_for_defender_observer (test_security_tamer.SecurityTamerTests.test_actual_security_play_preserves_card_and_waits_for_defender_observer) ... ok
+test_binding_required_before_checked_card_moves (test_security_tamer.SecurityTamerTests.test_binding_required_before_checked_card_moves) ... ok
+test_bt11_112_memory_cost_wording_plays_from_security (test_security_tamer.SecurityTamerTests.test_bt11_112_memory_cost_wording_plays_from_security) ... ok
+test_same_printed_security_template_plays_bt22_rina_and_queues_on_play_with_observer (test_security_tamer.SecurityTamerTests.test_same_printed_security_template_plays_bt22_rina_and_queues_on_play_with_observer) ... ok
+test_security_removal_preflight_can_halt_before_any_card_moves (test_security_tamer.SecurityTamerTests.test_security_removal_preflight_can_halt_before_any_card_moves) ... ok
+test_unbound_security_play_is_rejected_without_moving_card (test_security_tamer.SecurityTamerTests.test_unbound_security_play_is_rejected_without_moving_card) ... ok
+test_recorded_lm056_check_reveals_selects_and_places (test_security_training_option.SecurityTrainingOptionTests.test_recorded_lm056_check_reveals_selects_and_places) ... ok
+test_lm034_check_places_option_without_main_search (test_security_wisteria_option.SecurityOptionTests.test_lm034_check_places_option_without_main_search) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 71.357s
+
+OK

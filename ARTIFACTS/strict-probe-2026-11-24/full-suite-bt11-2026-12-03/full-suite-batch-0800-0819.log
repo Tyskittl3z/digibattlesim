@@ -1,0 +1,25 @@
+test_internal_free_play_requires_activated_matching_source (test_tamer_play_effects.TamerPlayEffectTests.test_internal_free_play_requires_activated_matching_source) ... ok
+test_bt20_102_end_effect_queues_without_automatic_decline (test_turn_flow.TurnFlowTests.test_bt20_102_end_effect_queues_without_automatic_decline) ... ok
+test_explicit_pass_sets_opponent_three_and_opens_end_window (test_turn_flow.TurnFlowTests.test_explicit_pass_sets_opponent_three_and_opens_end_window) ... ok
+test_negative_memory_finishes_with_exact_sign_turn_and_opt_reset (test_turn_flow.TurnFlowTests.test_negative_memory_finishes_with_exact_sign_turn_and_opt_reset) ... ok
+test_opponent_your_turn_and_hidden_main_effect_do_not_trigger (test_turn_flow.TurnFlowTests.test_opponent_your_turn_and_hidden_main_effect_do_not_trigger) ... ok
+test_pass_and_finish_reject_wrong_windows_without_implicit_actions (test_turn_flow.TurnFlowTests.test_pass_and_finish_reject_wrong_windows_without_implicit_actions) ... ok
+test_pending_processing_blocks_both_turn_commands_without_mutation (test_turn_flow.TurnFlowTests.test_pending_processing_blocks_both_turn_commands_without_mutation) ... ok
+test_real_pending_memory_gain_rescues_turn_without_resetting_usage (test_turn_flow.TurnFlowTests.test_real_pending_memory_gain_rescues_turn_without_resetting_usage) ... ok
+test_success_retains_official_rule_evidence_and_zero_match_credit (test_turn_flow.TurnFlowTests.test_success_retains_official_rule_evidence_and_zero_match_credit) ... ok
+test_unmodeled_status_duration_halts_instead_of_expiring_or_retaining_guess (test_turn_flow.TurnFlowTests.test_unmodeled_status_duration_halts_instead_of_expiring_or_retaining_guess) ... ok
+test_wrong_controller_rolls_back_and_retains_rules_and_seed (test_turn_flow.TurnFlowTests.test_wrong_controller_rolls_back_and_retains_rules_and_seed) ... ok
+test_different_seeds_not_same_hands (test_two_player_prefix.PrefixValidationTests.test_different_seeds_not_same_hands) ... ok
+test_legal_eggs_and_breeding (test_two_player_prefix.PrefixValidationTests.test_legal_eggs_and_breeding) ... ok
+test_no_fabricated_winners (test_two_player_prefix.PrefixValidationTests.test_no_fabricated_winners) ... ok
+test_only_exact_loaded_cards_played (test_two_player_prefix.PrefixValidationTests.test_only_exact_loaded_cards_played) ... ok
+test_replay_deterministic (test_two_player_prefix.PrefixValidationTests.test_replay_deterministic) ... ok
+test_sides_balanced_and_not_falsely_counted (test_two_player_prefix.PrefixValidationTests.test_sides_balanced_and_not_falsely_counted) ... ok
+test_branch_evidence_must_belong_to_its_own_declared_encounters (test_workflow_policy.WorkflowPolicyTests.test_branch_evidence_must_belong_to_its_own_declared_encounters) ... ok
+test_branch_inventory_requires_all_encounters_and_evidenced_legal_choices (test_workflow_policy.WorkflowPolicyTests.test_branch_inventory_requires_all_encounters_and_evidenced_legal_choices) ... ok
+test_complete_pin_control_and_changed_document_rejection (test_workflow_policy.WorkflowPolicyTests.test_complete_pin_control_and_changed_document_rejection) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 16.873s
+
+OK

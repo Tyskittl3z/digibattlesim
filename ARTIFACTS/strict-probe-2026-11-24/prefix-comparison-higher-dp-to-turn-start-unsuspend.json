@@ -1,0 +1,23 @@
+{
+  "comparison_scope": "Same seed, prior selections and snapshots; excludes source-dependent execution_id and judge hashes.",
+  "current_command_count": 160,
+  "current_file": "game-0000-after-turn-start-unsuspend.json",
+  "current_halt_reason": "RULE_UNSUSPEND_MEMORY_PENDING_MISMATCH: BT11-112.unsuspend_memory",
+  "current_record_sha256": "0c4d73e72b717a00c7f8f004c5ea876d5696d613902a47d8ccaff2080045519b",
+  "fact_finding_credit": 0,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "previous_file": "game-0000-after-higher-dp-security.json",
+  "previous_record_sha256": "102c8f463fc942d2d43200c839de49b1ddbf9e837ebfe1426509ac9adb949dd6",
+  "retried_before_state_sha256": "2dc89a626f0510e66422e715ce20400ea85c9a2103b9c6bc4a83361a5a8835d9",
+  "retried_command_number": 159,
+  "retried_selection": {
+    "args": {},
+    "command": "ADVANCE_PHASE",
+    "seat": "B"
+  },
+  "retried_status": "EXPERIMENTAL_RESOLVED",
+  "schema": "strict-probe-prefix-comparison-v1",
+  "seed": 8204123595783142766,
+  "unchanged_successful_prefix": 158
+}

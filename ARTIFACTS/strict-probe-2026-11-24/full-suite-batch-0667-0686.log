@@ -1,0 +1,25 @@
+test_module_available (test_search_effects.SearchTests.test_module_available) ... ok
+test_overlapping_slots (test_search_effects.SearchTests.test_overlapping_slots) ... ok
+test_short_and_empty_deck (test_search_effects.SearchTests.test_short_and_empty_deck) ... ok
+test_recorded_check_offers_blue_small_trash_card_and_adds_option_to_hand (test_security_blue_scramble.BlueScrambleSecurityTests.test_recorded_check_offers_blue_small_trash_card_and_adds_option_to_hand) ... ok
+test_p104_check_places_option_without_main_search (test_security_mental_training.SecurityOptionTests.test_p104_check_places_option_without_main_search) ... ok
+test_actual_security_play_preserves_card_and_waits_for_defender_observer (test_security_tamer.SecurityTamerTests.test_actual_security_play_preserves_card_and_waits_for_defender_observer) ... ok
+test_binding_required_before_checked_card_moves (test_security_tamer.SecurityTamerTests.test_binding_required_before_checked_card_moves) ... ok
+test_bt11_112_memory_cost_wording_plays_from_security (test_security_tamer.SecurityTamerTests.test_bt11_112_memory_cost_wording_plays_from_security) ... ok
+test_same_printed_security_template_plays_bt22_rina_and_queues_on_play_with_observer (test_security_tamer.SecurityTamerTests.test_same_printed_security_template_plays_bt22_rina_and_queues_on_play_with_observer) ... ok
+test_security_removal_preflight_can_halt_before_any_card_moves (test_security_tamer.SecurityTamerTests.test_security_removal_preflight_can_halt_before_any_card_moves) ... ok
+test_unbound_security_play_is_rejected_without_moving_card (test_security_tamer.SecurityTamerTests.test_unbound_security_play_is_rejected_without_moving_card) ... ok
+test_recorded_lm056_check_reveals_selects_and_places (test_security_training_option.SecurityTrainingOptionTests.test_recorded_lm056_check_reveals_selects_and_places) ... ok
+test_lm034_check_places_option_without_main_search (test_security_wisteria_option.SecurityOptionTests.test_lm034_check_places_option_without_main_search) ... ok
+test_changed_card_wording_does_not_gain_capability (test_selected_contexts.SelectedContextTests.test_changed_card_wording_does_not_gain_capability) ... ok
+test_changed_deck_counts_do_not_gain_capability (test_selected_contexts.SelectedContextTests.test_changed_deck_counts_do_not_gain_capability) ... ok
+test_changed_rules_do_not_gain_capability (test_selected_contexts.SelectedContextTests.test_changed_rules_do_not_gain_capability) ... ok
+test_editing_on_disk_lock_does_not_authorize_its_changed_source_id (test_selected_contexts.SelectedContextTests.test_editing_on_disk_lock_does_not_authorize_its_changed_source_id) ... ok
+test_mirror_basic_attack_keeps_explicit_windows_and_physical_identity (test_selected_contexts.SelectedContextTests.test_mirror_basic_attack_keeps_explicit_windows_and_physical_identity) ... ok
+test_mirror_breeding_evolution_pays_printed_cost_and_draws (test_selected_contexts.SelectedContextTests.test_mirror_breeding_evolution_pays_printed_cost_and_draws) ... ok
+test_mirror_plain_hard_play_uses_own_exact_card_and_cost_in_both_seats (test_selected_contexts.SelectedContextTests.test_mirror_plain_hard_play_uses_own_exact_card_and_cost_in_both_seats) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 81.073s
+
+OK
