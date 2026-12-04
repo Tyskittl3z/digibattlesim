@@ -136,7 +136,8 @@ def _bind_choices(command, tracker, context, pilots):
     direct = {'REDRAW_CHOICE', 'BREEDING_CHOICE', 'COUNTER_CHOICE', 'BLOCK_CHOICE',
               'PLAY_CARD', 'ASSEMBLY_PLAY', 'USE_OPTION', 'OPTION_DELAY', 'BATTLE_EVOLUTION',
               'BREEDING_EVOLUTION', 'PASS_TURN', 'DECLARE_ATTACK',
-              'UNKNOWN_OPTION_ACTION', 'UNKNOWN_DELAY_ACTION', 'UNKNOWN_BATTLE_EVOLUTION'}
+              'UNKNOWN_OPTION_ACTION', 'UNKNOWN_DUAL_OPTION_ACTION',
+              'UNKNOWN_DELAY_ACTION', 'UNKNOWN_BATTLE_EVOLUTION'}
     if kind in direct:
         _same(decisions[-1]['chosen'], args, 'SELECTED_ARGUMENTS')
     if 'selected_pending' in command:
@@ -230,9 +231,16 @@ def _revalidate(record, root, context, context_file, context_hash, learning_inpu
             _same(saved.get('after'), runtime.snapshot(), 'FAILED_STATE')
             if gate is not None:
                 try:
-                    checked_trial(runtime, gate, {k: saved[k] for k in ('command', 'seat', 'args')},
-                        lambda candidate: _apply(candidate, saved['command'], saved['seat'],
-                                                 copy.deepcopy(saved['args']), root))
+                    if saved['command'] == 'GENERATE_MAIN_CANDIDATES':
+                        main_candidates(runtime, saved['seat'], root)
+                    elif saved['command'] == 'GENERATE_BREEDING_CHOICES':
+                        breeding_candidates(context, tracker.player_view(saved['seat']),
+                                            saved['seat'])
+                    else:
+                        checked_trial(runtime, gate,
+                            {k: saved[k] for k in ('command', 'seat', 'args')},
+                            lambda candidate: _apply(candidate, saved['command'],
+                                saved['seat'], copy.deepcopy(saved['args']), root))
                 except Exception as exc:
                     _same(str(exc), saved.get('reason'), 'FAILED_RULE_VERDICT')
                 else:

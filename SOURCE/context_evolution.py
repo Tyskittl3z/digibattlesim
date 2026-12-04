@@ -36,7 +36,7 @@ def _normal(raw, base):
 def _special(raw, base):
     # Both legacy "1 from [Name]" and current "[Name]: Cost 1" occur in
     # these exact imported decks. Unknown syntax fails before any fallback.
-    legacy = re.fullmatch(r'\[Digivolve\] (\d+) from (\[[^\]]+\](?:/\[[^\]]+\])*)', raw)
+    legacy = re.fullmatch(r'\[Digivolve\] (\d+) from (.+)', raw)
     if legacy:
         cost, predicate = legacy.groups()
     else:
@@ -48,12 +48,31 @@ def _special(raw, base):
     if names:
         matched = base['name'] in re.findall(r'\[([^\]]+)\]', predicate)
     else:
-        qualified = re.fullmatch(r'Lv\.(\d+) w/\[([^\]]+)\] (trait|in name)', predicate)
+        qualified = re.fullmatch(r'Lv\.(\d+) (.+)', predicate)
         if not qualified:
             raise UnsupportedEvolutionCondition('Unsupported printed predicate: ' + predicate)
-        level, value, kind = qualified.groups()
-        matched = base.get('level') == int(level) and (
-            value in base.get('traits', []) if kind == 'trait' else value in base['name'])
+        level, clauses = qualified.groups()
+        alternatives = []
+        for clause in clauses.split(' or '):
+            arm = re.fullmatch(r'w/(\[[^\]]+\](?:/\[[^\]]+\])*|＜[^＞]+＞) (trait|in name|in text)', clause)
+            if not arm:
+                raise UnsupportedEvolutionCondition('Unsupported printed predicate: ' + predicate)
+            values = ([arm[1]] if arm[1].startswith('＜') else
+                      re.findall(r'\[([^\]]+)\]', arm[1]))
+            alternatives.append((values, arm[2]))
+        printed = [base.get('name', ''), base.get('form') or '',
+                   base.get('attribute') or '', *base.get('traits', []),
+                   *(base.get(field, '') for field in
+                     ('main_text', 'inherited_text', 'security_text')),
+                   *base.get('special_conditions', {}).values(),
+                   *base.get('normal_digivolution', {}).values()]
+        if isinstance(base.get('dual_option'), dict):
+            printed.append(base['dual_option'].get('main_text', ''))
+        matched = base.get('level') == int(level) and any(
+            any(value in base.get('traits', []) if kind == 'trait' else
+                value in base['name'] if kind == 'in name' else
+                value in ' '.join(printed) for value in values)
+            for values, kind in alternatives)
     return int(cost) if matched else None
 
 
@@ -61,7 +80,7 @@ def printed_evolution_options(context, seat, base_number, target_number):
     base = context.card(seat, base_number).to_dict()
     target_card = context.card(seat, target_number)
     target = target_card.to_dict()
-    if base['type'] not in ('Digimon', 'Digi-Egg') or target['type'] != 'Digimon':
+    if base['type'] not in ('Digimon', 'Digimon/Option', 'Digi-Egg') or target['type'] not in ('Digimon', 'Digimon/Option'):
         return ()
     routes = []
     if 'normal_digivolution' not in target or 'special_conditions' not in target:

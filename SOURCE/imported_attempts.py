@@ -101,7 +101,7 @@ def breeding_candidates(context, view, seat):
             choices.append({'kind': 'BREEDING_CHOICE', 'action': 'hatch'})
     else:
         card = context.card(seat, _number(own['breeding'][-1])).to_dict()
-        if card['type'] == 'Digimon' and type(card['level']) is int and card['level'] >= 3:
+        if card['type'] in ('Digimon', 'Digimon/Option') and type(card['level']) is int and card['level'] >= 3:
             # Promotion effects are deliberately left for the transactional API
             # to reject. A pilot never filters this choice by software support.
             choices.append({'kind': 'BREEDING_CHOICE', 'action': 'promote'})
@@ -123,6 +123,14 @@ def main_candidates(runtime, seat, root=ROOT):
     choices = [{'kind': 'PASS_TURN'}]
     for key in own['hand']:
         card = runtime.context.card(seat, _number(key)).to_dict()
+        if card['type'] == 'Digimon/Option':
+            option = card['dual_option']
+            if option['use_cost'] <= view['memory'] + 10:
+                choices.append({'kind': 'UNKNOWN_DUAL_OPTION_ACTION',
+                    'hand_key': key, 'declared_side': 'OPTION',
+                    'printed_cost': option['use_cost'],
+                    'legality': 'DUAL_OPTION_USE_AND_ARTS_DIGIVOLVE_UNREVIEWED'})
+            continue
         cost = card['play_cost']
         if card['card_number']=='EX13-023' and view['memory']+10>=7:
             from assembly_actions import assembly_choices,ASSEMBLY_COST
@@ -147,7 +155,11 @@ def main_candidates(runtime, seat, root=ROOT):
     if own['breeding']:
         source=own['breeding'][-1]
         for target in own['hand']:
-            routes=printed_evolution_options(runtime.context,seat,_number(source),_number(target))
+            try:
+                routes=printed_evolution_options(runtime.context,seat,_number(source),_number(target))
+            except UnsupportedEvolutionCondition as exc:
+                raise RuntimeHalt('PRINTED_BREEDING_EVOLUTION_ROUTE_UNSUPPORTED: source='
+                                  + source + ' target=' + target + ' ' + str(exc)) from exc
             for route_index,route in enumerate(routes):
                 if route.cost<=view['memory']+10:
                     choices.append({'kind':'BREEDING_EVOLUTION','source_key':source,'hand_key':target,
@@ -161,7 +173,7 @@ def main_candidates(runtime, seat, root=ROOT):
                     and type(stack['played_turn']) is int and stack['played_turn']<view['turn']):
                 choices.append({'kind':'OPTION_DELAY','source_key':source,
                     'legality':'DELAY_TIMING_CANDIDATE_NOT_FULL_EFFECT_LEGALITY'})
-        if runtime.context.card(seat, _number(source)).kind != 'Digimon':
+        if runtime.context.card(seat, _number(source)).kind not in ('Digimon', 'Digimon/Option'):
             continue
         for target in own['hand']:
             try:
@@ -176,10 +188,10 @@ def main_candidates(runtime, seat, root=ROOT):
                                     'legality': 'PRINTED_CANDIDATE_NOT_FULL_ACTION_LEGALITY'})
     targets = ['PLAYER'] + [key for key, stack in view['players'][other]['battle'].items()
                             if stack['suspended'] and runtime.context.card(
-                                other,_number(stack['cards'][-1])).kind=='Digimon']
+                                other,_number(stack['cards'][-1])).kind in ('Digimon', 'Digimon/Option')]
     for key, stack in own['battle'].items():
         card = runtime.context.card(seat, _number(stack['cards'][-1]))
-        if (card.kind != 'Digimon' or stack['suspended']
+        if (card.kind not in ('Digimon', 'Digimon/Option') or stack['suspended']
                 or stack['played_turn'] == view['turn']):
             continue
         from effect_grants import active_restriction
@@ -280,6 +292,8 @@ def _apply(runtime, kind, seat, args, root):
     if kind == 'UNKNOWN_OPTION_ACTION':
         raise RuntimeHalt('UNKNOWN_OPTION_ACTION: ' + args['hand_key']
                           + ' OPTION_LEGALITY_AND_EFFECT_UNVERIFIED')
+    if kind == 'UNKNOWN_DUAL_OPTION_ACTION':
+        raise RuntimeHalt('DUAL_OPTION_ACTION_UNREVIEWED: ' + args['hand_key'])
     if kind == 'UNKNOWN_DELAY_ACTION':
         raise RuntimeHalt('DELAY_EFFECT_UNIMPLEMENTED: '+args['source_key'])
     if kind == 'OPTION_DELAY':

@@ -161,7 +161,7 @@ def _physical_number(key):
 
 
 def _special_cost(condition, base):
-    legacy = re.fullmatch(r'\[Digivolve\] (\d+) from (\[[^\]]+\](?:/\[[^\]]+\])*)', condition)
+    legacy = re.fullmatch(r'\[Digivolve\] (\d+) from (.+)', condition)
     if legacy:
         cost, requirement = int(legacy.group(1)), legacy.group(2)
     else:
@@ -171,13 +171,34 @@ def _special_cost(condition, base):
         requirement, cost = current.group(1), int(current.group(2))
     if re.fullmatch(r'\[[^\]]+\](?:/\[[^\]]+\])*', requirement):
         return cost if base['name'] in re.findall(r'\[([^\]]+)\]', requirement) else None
-    qualified = re.fullmatch(r'Lv\.(\d+) w/\[([^\]]+)\] (trait|in name)', requirement)
+    qualified = re.fullmatch(r'Lv\.(\d+) (.+)', requirement)
     if qualified is None:
         raise RuntimeHalt('RULE_SPECIAL_PREDICATE_UNREVIEWED: ' + requirement)
-    level, value, kind = qualified.groups()
+    level, clauses = qualified.groups()
+    alternatives = []
+    for clause in clauses.split(' or '):
+        parsed = re.fullmatch(r'w/(\[[^\]]+\](?:/\[[^\]]+\])*|＜[^＞]+＞) (trait|in name|in text)', clause)
+        if parsed is None:
+            raise RuntimeHalt('RULE_SPECIAL_PREDICATE_UNREVIEWED: ' + requirement)
+        values = ([parsed.group(1)] if parsed.group(1).startswith('＜') else
+                  re.findall(r'\[([^\]]+)\]', parsed.group(1)))
+        alternatives.append((values, parsed.group(2)))
     if base.get('level') != int(level):
         return None
-    matched = value in base.get('traits', []) if kind == 'trait' else value in base['name']
+    text_fields = [base.get('name', ''), base.get('form') or '',
+        base.get('attribute') or '', *base.get('traits', []),
+        base.get('main_text', ''), base.get('inherited_text', ''),
+        base.get('security_text', ''),
+        *base.get('special_conditions', {}).values(),
+        *base.get('normal_digivolution', {}).values()]
+    option = base.get('dual_option')
+    if isinstance(option, dict):
+        text_fields.append(option.get('main_text', ''))
+    printed = ' '.join(text_fields)
+    matched = any(any(value in base.get('traits', []) if scope == 'trait'
+                      else value in base['name'] if scope == 'in name'
+                      else value in printed for value in values)
+                  for values, scope in alternatives)
     return cost if matched else None
 
 

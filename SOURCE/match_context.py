@@ -41,8 +41,28 @@ class CardDefinition:
         require(isinstance(data, dict), 'Card definition must be an object')
         require(card_number(data.get('card_number')), 'Invalid card number')
         require(nonempty(data.get('name')), 'Card name required')
-        require(data.get('type') in ('Digimon', 'Tamer', 'Option', 'Digi-Egg', 'Digimon/Tamer'),
+        require(data.get('type') in ('Digimon', 'Tamer', 'Option', 'Digi-Egg',
+                                     'Digimon/Tamer', 'Digimon/Option'),
                 'Explicit supported card type required')
+        if data['type'] == 'Digimon/Option':
+            option = data.get('dual_option')
+            require(isinstance(option, dict), 'Explicit dual_option required')
+            option_colors = option.get('colors')
+            require(isinstance(option_colors, list) and bool(option_colors)
+                    and len(option_colors) == len(set(option_colors))
+                    and all(color in ('Red', 'Blue', 'Yellow', 'Green', 'Black',
+                                      'Purple', 'White') for color in option_colors),
+                    'Explicit dual_option colors required')
+            require(type(option.get('use_cost')) is int and option['use_cost'] >= 0,
+                    'Explicit dual_option use_cost required')
+            require(isinstance(option.get('main_text'), str)
+                    and bool(option['main_text'].strip()),
+                    'Explicit dual_option main_text required')
+            require(type(option.get('arts_digivolve')) is bool,
+                    'Explicit dual_option arts_digivolve required')
+            require(option['arts_digivolve'] ==
+                    ('＜Arts Digivolve＞' in option['main_text']),
+                    'dual_option Arts Digivolve marker mismatch')
         for key in ('main_text', 'inherited_text', 'security_text'):
             require(isinstance(data.get(key), str), 'Explicit ' + key + ' required')
         for key in ('level', 'play_cost', 'dp'):
