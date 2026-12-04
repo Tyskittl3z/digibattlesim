@@ -146,6 +146,12 @@ reactivated unsuspend (`RULE_BT12_UNSUSPEND_PENDING_UNREVIEWED`). The seed,
 first 171 successful actions and states, and retried action and pre-action
 state match the prior record. Exact replay passed. This diagnostic has zero
 fact-finding or final-evaluation credit.
+The newer record, `game-0000-after-rina-bt12-unsuspend.json`, checks command
+173's BT12-029 unsuspend with its Rina reactivation trigger and preserves the
+earlier pending effects. The game advances through command 184 and pauses at
+command 185 on `RULE_UNSUSPEND_OBSERVER_UNREVIEWED: B:BT12-029#1`. The seed,
+first 172 successful actions and states, and retried action and pre-action
+state match the prior record. Exact replay passed; cohort credit remains zero.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

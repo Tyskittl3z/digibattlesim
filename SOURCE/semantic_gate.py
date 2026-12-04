@@ -1544,23 +1544,44 @@ def _resolve_bt12_unsuspend(context, before, command, source, pending):
     seat, key = command['seat'], pending['source']
     stack = state['battle'][seat].get(key)
     text = context.card(seat, 'BT12-029').effect_text('main_text')
+    trigger = pending['trigger']
+    paid_source = trigger.get('paid_source')
+    paid_tamer = state['battle'][seat].get(paid_source)
+    ordinary = (stack is not None and len(stack['cards']) >= 2
+        and len(state['pending']) == 1
+        and trigger == {'kind': 'When Digivolving', 'card': key,
+                        'previous_top': stack['cards'][-2] if stack else None})
+    reactivated = (trigger == {
+        'kind': 'RINA_REACTIVATED_WHEN_DIGIVOLVING',
+        'parent_effect': 'BT11-112.suspend_reactivation',
+        'parent_pending_id': trigger.get('parent_pending_id'),
+        'paid_source': paid_source,
+        'paid_instance': paid_tamer['instance_id'] if paid_tamer else None,
+        'suspension_paid': True,
+        'observed_instance': stack['instance_id'] if stack else None,
+        'observed_source': key, 'current_source': key}
+        and pending['depth'] > 0 and paid_tamer is not None
+        and paid_tamer['suspended'] and not paid_tamer['statuses']
+        and _physical_number(paid_source) == 'BT11-112'
+        and _BT11_112_SUSPEND in context.card(seat, 'BT11-112')
+            .effect_text('main_text').splitlines()
+        and not any(item['id'] == trigger['parent_pending_id']
+                    for item in state['pending']))
     if (seat != state['active'] or seat != pending['seat']
             or state['phase'] != 'MAIN' or state['attack'] is not None
-            or len(state['pending']) != 1 or pending['id'] != command['args'].get('pending_id')
+            or not (ordinary or reactivated)
+            or pending['id'] != command['args'].get('pending_id')
             or pending['field'] != 'main_text' or pending['usage'] != []
             or stack is None or stack['instance_id'] != pending['instance']
             or stack['cards'][-1] != key or _physical_number(key) != 'BT12-029'
             or text.splitlines() != [_BT12_029_UNSUSPEND, _BT12_029_RETURN]
-            or pending['trigger'].get('kind') != 'When Digivolving'
-            or pending['trigger'].get('card') != key
-            or pending['trigger'].get('previous_top') != stack['cards'][-2]
             or command['args'].get('choice') != key or not stack['suspended']
             or stack['statuses']):
         raise RuntimeHalt('RULE_BT12_UNSUSPEND_PENDING_UNREVIEWED')
     top_name = context.card(seat, 'BT12-029').name
     expected = copy.deepcopy(before)
     new = expected['state']
-    new['pending'] = []
+    new['pending'] = [item for item in state['pending'] if item['id'] != pending['id']]
     new['battle'][seat][key]['suspended'] = False
     for physical in stack['cards'][:-1]:
         inherited_text = context.card(seat, _physical_number(physical)).effect_text('inherited_text')
@@ -1578,7 +1599,8 @@ def _resolve_bt12_unsuspend(context, before, command, source, pending):
         new['effect_sequence'] += 1
         new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
             'seat': seat, 'source': physical, 'effect_id': effect,
-            'field': 'inherited_text', 'instance': stack['instance_id'], 'depth': 1,
+            'field': 'inherited_text', 'instance': stack['instance_id'],
+            'depth': pending['depth'] + 1,
             'trigger': {'kind': 'ORIENTATION_CHANGED', 'entity': key,
                 'name_at_trigger': top_name, 'phase': state['phase'],
                 'suspended_before': True, 'suspended_after': False}, 'usage': usage})
@@ -1603,7 +1625,8 @@ def _resolve_bt12_unsuspend(context, before, command, source, pending):
         new['effect_sequence'] += 1
         new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
             'seat': seat, 'source': observer_key, 'effect_id': effect,
-            'field': 'main_text', 'instance': observer['instance_id'], 'depth': 1,
+            'field': 'main_text', 'instance': observer['instance_id'],
+            'depth': pending['depth'] + 1,
             'trigger': {'kind': 'DIGIMON_UNSUSPENDED', 'entity': key,
                 'name_at_trigger': top_name, 'suspended_before': True,
                 'suspended_after': False}, 'usage': usage})
@@ -1620,7 +1643,8 @@ def _resolve_bt12_unsuspend(context, before, command, source, pending):
             new['effect_sequence'] += 1
             new['pending'].append({'id': 'effect-' + str(new['effect_sequence']),
                 'seat': seat, 'source': key, 'effect_id': effect,
-                'field': 'main_text', 'instance': stack['instance_id'], 'depth': 1,
+                'field': 'main_text', 'instance': stack['instance_id'],
+                'depth': pending['depth'] + 1,
                 'trigger': {'kind': 'ORIENTATION_CHANGED', 'entity': key,
                     'suspended_before': True, 'suspended_after': False}, 'usage': usage})
     return expected, {'target': key, 'suspended_before': True,
