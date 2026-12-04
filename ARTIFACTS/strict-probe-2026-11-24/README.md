@@ -139,6 +139,13 @@ unsuspend and BT11-112's suspension reaction. Command 172 pauses when Bot B
 chooses to pay BT11-112 to reactivate BT12-029's current [When Digivolving]
 unsuspend effect (`RULE_RINA_PAID_CHOICE_UNREVIEWED`). Its prefix comparison
 and exact replay passed.
+The current record, `game-0000-after-rina-bt12-paid.json`, checks that paid
+BT11-112 choice against BT12-029's printed effect. Command 172 resolves,
+suspends Rina, and queues BT12-029's unsuspend. Command 173 pauses on that
+reactivated unsuspend (`RULE_BT12_UNSUSPEND_PENDING_UNREVIEWED`). The seed,
+first 171 successful actions and states, and retried action and pre-action
+state match the prior record. Exact replay passed. This diagnostic has zero
+fact-finding or final-evaluation credit.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original

@@ -1212,6 +1212,30 @@ class SemanticGateTests(unittest.TestCase):
         self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
         self.assertEqual(runtime.snapshot(), before)
 
+    def test_main_phase_rina_reactivates_current_bt12_unsuspend(self):
+        path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
+        record = json.loads((path / 'game-0000-after-ex13-other-stack-suspend.json').read_bytes())
+        context = load_context_file(path / 'context.json')
+        runtime = ContextRuntime(context, record['seed'], record['first'],
+            build_selected_registry(context, ROOT), allow_experimental=True)
+        for saved in record['commands'][:-1]:
+            _apply(runtime, saved['command'], saved['seat'], saved['args'], ROOT)
+        gate = importlib.import_module('semantic_gate').SemanticGate(context, ROOT)
+        command = {key: record['commands'][-1][key]
+                   for key in ('command', 'seat', 'args')}
+        before = runtime.snapshot()
+        trial, result, receipt = self.checked_trial(runtime, gate, command,
+            lambda candidate: _apply(candidate, 'RESOLVE_PENDING', 'B', command['args'], ROOT))
+        self.assertTrue(result['suspension_paid'])
+        self.assertEqual(result['activated_effect'], 'BT12-029.when_digivolving_unsuspend')
+        self.assertTrue(trial.state.battle['B']['B:BT11-112#1'].suspended)
+        self.assertTrue(trial.state.battle['B']['B:BT12-029#1'].suspended)
+        self.assertEqual([effect['effect_id'] for effect in trial.state.pending],
+            ['EX13-023.return_fewest', 'EX13-022.inherited_unsuspend',
+             'BT12-029.when_digivolving_unsuspend'])
+        self.assertEqual(receipt['checker'], 'RESOLVE_PENDING')
+        self.assertEqual(runtime.snapshot(), before)
+
     def test_main_phase_reactivated_ulforce_unsuspend_queues_printed_reactions(self):
         path = ROOT / 'ARTIFACTS/strict-probe-2026-11-24'
         record = json.loads((path / 'game-0000-after-main-rina.json').read_bytes())

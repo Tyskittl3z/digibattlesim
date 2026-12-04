@@ -2056,14 +2056,22 @@ def _resolve_rina_suspension(context, before, command, source, pending):
     if choice is None:
         return expected, {'suspension_paid': False, 'activated_effect': None,
             'processing': 'RINA_REACTIVATION_DECLINED', 'full_match_credit': 0}
-    if (choice != 'EX13-023.orientation' or tamer['suspended'] or tamer['statuses']
-            or observed['cards'][-1] != trigger['observed_source']
-            or _physical_number(observed['cards'][-1]) != 'EX13-023'
-            or _EX13_023_ORIENTATION not in context.card(seat, 'EX13-023')
-                .effect_text('main_text').splitlines()):
+    current_source = observed['cards'][-1]
+    current_number = _physical_number(current_source)
+    printed_choice = (
+        (choice == 'EX13-023.orientation' and current_number == 'EX13-023'
+         and _EX13_023_ORIENTATION in context.card(seat, current_number)
+             .effect_text('main_text').splitlines())
+        or (choice == 'BT12-029.when_digivolving_unsuspend'
+            and current_number == 'BT12-029'
+            and _BT12_029_UNSUSPEND in context.card(seat, current_number)
+                .effect_text('main_text').splitlines()))
+    if (not printed_choice or tamer['suspended'] or tamer['statuses']
+            or current_source != trigger['observed_source']):
         raise RuntimeHalt('RULE_RINA_PAID_CHOICE_UNREVIEWED')
-    effect_usage = [state['turn'], seat, observed['cards'][-1], choice]
-    if effect_usage in state['once_used']:
+    effect_usage = ([state['turn'], seat, current_source, choice]
+                    if choice == 'EX13-023.orientation' else [])
+    if effect_usage and effect_usage in state['once_used']:
         raise RuntimeHalt('RULE_RINA_EFFECT_ALREADY_USED')
     for owner in ('A', 'B'):
         for observer in state['battle'][owner].values():
