@@ -14,6 +14,11 @@ image is the evidence for that metadata conflict; no gameplay type was
 guessed from the HTML. See `intake-check.json` for exact inputs, composition
 hashes, page locators, source hashes, and blockers.
 
+The pinned Comprehensive Rules Manual v4.4 sections 4-6-1 through 4-6-3
+define DUAL cards, require declaring the Digimon or Option use, and treat a
+DUAL card on the field as a Digimon. Supporting these distinctions is required
+before either dual card can be judged correctly in this matchup.
+
 No gameplay, judge actions, Bot C observations, learning updates, or cohort
 credit were produced. The previous Ulforce checkpoint remains separate. Next
 engine work is to support dual type cards and reconcile LM-032's type from
