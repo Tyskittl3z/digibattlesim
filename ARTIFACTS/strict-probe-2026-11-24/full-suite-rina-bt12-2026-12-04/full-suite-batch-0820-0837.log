@@ -1,0 +1,23 @@
+test_only_exact_loaded_cards_played (test_two_player_prefix.PrefixValidationTests.test_only_exact_loaded_cards_played) ... ok
+test_replay_deterministic (test_two_player_prefix.PrefixValidationTests.test_replay_deterministic) ... ok
+test_sides_balanced_and_not_falsely_counted (test_two_player_prefix.PrefixValidationTests.test_sides_balanced_and_not_falsely_counted) ... ok
+test_branch_evidence_must_belong_to_its_own_declared_encounters (test_workflow_policy.WorkflowPolicyTests.test_branch_evidence_must_belong_to_its_own_declared_encounters) ... ok
+test_branch_inventory_requires_all_encounters_and_evidenced_legal_choices (test_workflow_policy.WorkflowPolicyTests.test_branch_inventory_requires_all_encounters_and_evidenced_legal_choices) ... ok
+test_complete_pin_control_and_changed_document_rejection (test_workflow_policy.WorkflowPolicyTests.test_complete_pin_control_and_changed_document_rejection) ... ok
+test_decline_trace_does_not_cover_activate_branch (test_workflow_policy.WorkflowPolicyTests.test_decline_trace_does_not_cover_activate_branch) ... ok
+test_evidence_folder_symlink_cannot_escape_the_repository (test_workflow_policy.WorkflowPolicyTests.test_evidence_folder_symlink_cannot_escape_the_repository) ... ok
+test_lane_cannot_compare_choice_labels_from_unrelated_interactions (test_workflow_policy.WorkflowPolicyTests.test_lane_cannot_compare_choice_labels_from_unrelated_interactions) ... ok
+test_lane_requires_evaluated_alternatives_uncertainty_and_independent_seeds (test_workflow_policy.WorkflowPolicyTests.test_lane_requires_evaluated_alternatives_uncertainty_and_independent_seeds) ... ok
+test_observed_branch_cannot_be_omitted_or_classified_illegal (test_workflow_policy.WorkflowPolicyTests.test_observed_branch_cannot_be_omitted_or_classified_illegal) ... ok
+test_resume_preserves_original_seed_and_blocks_unresolved_rules (test_workflow_policy.WorkflowPolicyTests.test_resume_preserves_original_seed_and_blocks_unresolved_rules) ... ok
+test_resume_requires_sealed_schedule_not_just_seed_mapping (test_workflow_policy.WorkflowPolicyTests.test_resume_requires_sealed_schedule_not_just_seed_mapping) ... ok
+test_rules_review_cannot_authorize_strategy (test_workflow_policy.WorkflowPolicyTests.test_rules_review_cannot_authorize_strategy) ... ok
+test_same_choice_from_another_card_cannot_cover_this_interaction (test_workflow_policy.WorkflowPolicyTests.test_same_choice_from_another_card_cannot_cover_this_interaction) ... ok
+test_strategy_review_binds_criteria_pilots_and_roadmaps_separately (test_workflow_policy.WorkflowPolicyTests.test_strategy_review_binds_criteria_pilots_and_roadmaps_separately) ... ok
+test_unknown_branch_cannot_be_promoted_by_coverage_label (test_workflow_policy.WorkflowPolicyTests.test_unknown_branch_cannot_be_promoted_by_coverage_label) ... ok
+test_unselected_format_and_future_effective_date_block_pin (test_workflow_policy.WorkflowPolicyTests.test_unselected_format_and_future_effective_date_block_pin) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.157s
+
+OK
