@@ -1,0 +1,25 @@
+test_malformed_review_returns_structured_blocker (test_evaluation_gate.EvaluationGateTests.test_malformed_review_returns_structured_blocker) ... ok
+test_modified_transcript_is_rejected_even_if_software_flag_is_true (test_evaluation_gate.EvaluationGateTests.test_modified_transcript_is_rejected_even_if_software_flag_is_true) ... ok
+test_preparation_is_not_a_freeze_or_played_evaluation (test_evaluation_gate.EvaluationGateTests.test_preparation_is_not_a_freeze_or_played_evaluation) ... ok
+test_prepared_schedule_excludes_actual_cohort_seeds (test_evaluation_gate.EvaluationGateTests.test_prepared_schedule_excludes_actual_cohort_seeds) ... ok
+test_seed_mapping_is_checked (test_evaluation_gate.EvaluationGateTests.test_seed_mapping_is_checked) ... ok
+test_software_completed_or_replayed_records_are_not_certificates (test_evaluation_gate.EvaluationGateTests.test_software_completed_or_replayed_records_are_not_certificates) ... ok
+test_stale_source_hash_is_rejected (test_evaluation_gate.EvaluationGateTests.test_stale_source_hash_is_rejected) ... ok
+test_transcript_identity_must_match_record_identity (test_evaluation_gate.EvaluationGateTests.test_transcript_identity_must_match_record_identity) ... ok
+test_transcript_path_cannot_escape_the_cohort (test_evaluation_gate.EvaluationGateTests.test_transcript_path_cannot_escape_the_cohort) ... ok
+test_empty_official_source_cannot_satisfy_review (test_evaluation_gate.OfficialEvidenceTests.test_empty_official_source_cannot_satisfy_review) ... ok
+test_larger_balanced_cohort_is_allowed_but_does_not_imply_readiness (test_evaluation_gate.OfficialEvidenceTests.test_larger_balanced_cohort_is_allowed_but_does_not_imply_readiness) ... ok
+test_match_citation_must_reference_a_bound_source (test_evaluation_gate.OfficialEvidenceTests.test_match_citation_must_reference_a_bound_source) ... ok
+test_nonempty_review_binding_is_the_control (test_evaluation_gate.OfficialEvidenceTests.test_nonempty_review_binding_is_the_control) ... ok
+test_rules_review_leaves_strategy_blocked_without_a_separate_branch_catalog (test_evaluation_gate.OfficialEvidenceTests.test_rules_review_leaves_strategy_blocked_without_a_separate_branch_catalog) ... ok
+test_whitespace_citation_cannot_satisfy_review (test_evaluation_gate.OfficialEvidenceTests.test_whitespace_citation_cannot_satisfy_review) ... ok
+test_attack_offers_optional_reduced_cost_tamer_play (test_ex13_019_attack_tamer.EX13019AttackTamerTests.test_attack_offers_optional_reduced_cost_tamer_play) ... ok
+test_saved_digimon_battle_ignores_defenders_security_only_jamming (test_ex13_019_jamming.InheritedJammingTests.test_saved_digimon_battle_ignores_defenders_security_only_jamming) ... ok
+test_saved_security_battle_offers_both_evade_outcomes (test_ex13_023_evade.EncounteredEvadeTests.test_saved_security_battle_offers_both_evade_outcomes) ... ok
+test_saved_ex13_023_player_attack_has_legal_keyword_scope (test_ex13_023_printed_keywords.PrintedKeywordAttackTests.test_saved_ex13_023_player_attack_has_legal_keyword_scope) ... ok
+test_saved_single_target_return_offers_both_printed_replacements (test_ex13_ulforce_double_replacement.UlforceDoubleReplacementTests.test_saved_single_target_return_offers_both_printed_replacements) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 92.755s
+
+OK

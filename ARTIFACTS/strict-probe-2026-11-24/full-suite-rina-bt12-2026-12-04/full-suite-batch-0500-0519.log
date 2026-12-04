@@ -1,0 +1,25 @@
+test_card_conservation (test_matchup_v8.MatchV8Acceptance.test_card_conservation) ... ok
+test_every_game_one_and_only_one_terminal_event_last (test_matchup_v8.MatchV8Acceptance.test_every_game_one_and_only_one_terminal_event_last) ... ok
+test_memory_never_overflows_10 (test_matchup_v8.MatchV8Acceptance.test_memory_never_overflows_10) ... ok
+test_only_current_41_loaded_cards (test_matchup_v8.MatchV8Acceptance.test_only_current_41_loaded_cards) ... ok
+test_replay_all_60 (test_matchup_v8.MatchV8Acceptance.test_replay_all_60) ... ok
+test_ryugumon_and_gasamon_explicitly_encountered (test_matchup_v8.MatchV8Acceptance.test_ryugumon_and_gasamon_explicitly_encountered) ... ok
+test_sixty_real_match_endings_fifty_fifty_first_player_schedule (test_matchup_v8.MatchV8Acceptance.test_sixty_real_match_endings_fifty_fifty_first_player_schedule) ... ok
+test_source_bound_all_effect_events (test_matchup_v8.MatchV8Acceptance.test_source_bound_all_effect_events) ... ok
+test_aegiomon_declines_at_one_security (test_matchup_v9_decisions.DecisionV9Tests.test_aegiomon_declines_at_one_security) ... ok
+test_aegiomon_optional_security_tamer_play (test_matchup_v9_decisions.DecisionV9Tests.test_aegiomon_optional_security_tamer_play) ... ok
+test_elecm_can_decline_to_preserve_last_security (test_matchup_v9_decisions.DecisionV9Tests.test_elecm_can_decline_to_preserve_last_security) ... ok
+test_elecm_pays_and_moves_one_real_security (test_matchup_v9_decisions.DecisionV9Tests.test_elecm_pays_and_moves_one_real_security) ... ok
+test_enemy_target_selection_uses_public_board_not_secret_hand (test_matchup_v9_decisions.DecisionV9Tests.test_enemy_target_selection_uses_public_board_not_secret_hand) ... ok
+test_full_match_replay_same_turn_actions (test_matchup_v9_decisions.DecisionV9Tests.test_full_match_replay_same_turn_actions) ... ok
+test_main_action_lists_alternatives_and_is_deterministic (test_matchup_v9_decisions.DecisionV9Tests.test_main_action_lists_alternatives_and_is_deterministic) ... ok
+test_rush_and_attack_eligibility_agree (test_matchup_v9_decisions.DecisionV9Tests.test_rush_and_attack_eligibility_agree) ... ok
+test_sixty_full_software_games_have_no_halts (test_matchup_v9_decisions.DecisionV9Tests.test_sixty_full_software_games_have_no_halts) ... ok
+test_both_inherited_replacements_are_offered_and_each_can_prevent_return (test_multiple_return_replacements.MultipleReturnReplacementsTests.test_both_inherited_replacements_are_offered_and_each_can_prevent_return) ... ok
+test_bt12_return_queues_both_printed_replacements (test_multiple_return_replacements.MultipleReturnReplacementsTests.test_bt12_return_queues_both_printed_replacements) ... ok
+test_declining_first_offers_second_and_declining_both_returns (test_multiple_return_replacements.MultipleReturnReplacementsTests.test_declining_first_offers_second_and_declining_both_returns) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 3.721s
+
+OK
