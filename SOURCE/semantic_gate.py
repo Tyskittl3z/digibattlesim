@@ -1512,8 +1512,10 @@ def _resolve_inherited_unsuspend(context, before, command, source, pending):
         if source_key == top:
             continue
         text = context.card(seat, _physical_number(observer['cards'][-1])).effect_text('main_text')
-        if ('Digimon unsuspend' not in text
-                and 'Digimon becomes unsuspended' not in text):
+        observed_lines = [line for line in text.splitlines()
+            if ('Digimon unsuspend' in line or 'Digimon becomes unsuspended' in line)
+            and not re.search(r'\bWhen this Digimon (?:becomes )?unsuspend', line, re.I)]
+        if not observed_lines:
             continue
         card_number = _physical_number(source_key)
         if (seat != state['active'] or card_number not in ('EX13-069', 'BT11-112')

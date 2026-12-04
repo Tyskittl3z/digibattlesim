@@ -152,6 +152,12 @@ earlier pending effects. The game advances through command 184 and pauses at
 command 185 on `RULE_UNSUSPEND_OBSERVER_UNREVIEWED: B:BT12-029#1`. The seed,
 first 172 successful actions and states, and retried action and pre-action
 state match the prior record. Exact replay passed; cohort credit remains zero.
+The latest record, `game-0000-after-other-stack-inherited-unsuspend.json`,
+checks that BT12-029's printed "this Digimon" unsuspend trigger does not react
+when another stack unsuspends. Command 185 resolves; command 188 pauses on
+`RULE_ULFORCE_ORIENTATION_PENDING_MISMATCH`. The seed, first 184 successful
+actions and states, and retried action and pre-action state match the prior
+record. Exact replay passed; cohort credit remains zero.
 Each record exactly replayed under its recorded source version at creation.
 The latest record exactly replays under the current source version. The
 `prefix-comparison*.json` files show that each update retained the original
