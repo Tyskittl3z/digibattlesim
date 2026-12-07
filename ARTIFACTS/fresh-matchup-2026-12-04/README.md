@@ -46,11 +46,24 @@ Bandai prints Satellamon BT21-074 with a `Multicolor 4 from Sup.` route. The
 Comprehensive Rules v4.4 section 2-4-3 defines multicolor as a card with
 multiple colors. The current route readers now check both multicolor and the
 printed `Sup./Appmon` form, so that route is not offered for BlackGatomon.
-The latest checkpoint, `game-0000-after-appmon-route-halt.json`, preserves the
+The next checkpoint, `game-0000-after-appmon-route-halt.json`, preserves the
 previous 21 accepted commands and stops on Bot A's proposed attack because
 Gazimon BT25-078 supplies inherited Retaliation. The attack has not changed
 the state. `appmon-route-prefix-proof.json` records the source-bound prefix
 comparison and exact replay.
+
+Bandai prints Gazimon BT25-078 with inherited Retaliation. The rules manual
+v4.4 section 16-13 says it triggers when only that Digimon is deleted in
+battle; section 11-1-4 requires declaration effects to finish before Counter
+timing. BlackGatomon BT25-082's [When Attacking] line is inherited text, so it
+is inactive while BlackGatomon is the top card. The current strict judge
+accepted Bot A's attack declaration and Bot B's explicit Counter and Block
+declines. The latest checkpoint, `game-0000-retaliation-security-halt.json`,
+stops at command 25 before the 6000 DP attacker battles the 12000 DP Security
+Digimon. Retaliation's security-battle consequence remains unreviewed, so
+neither card moved during the halted action. Exact replay and preservation of
+the previous 21 accepted commands are recorded in
+`retaliation-prefix-proof.json`.
 
 This diagnostic has zero
 fact-finding and final-evaluation credit; no learning update or cohort game

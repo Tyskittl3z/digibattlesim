@@ -86,6 +86,8 @@ _SECURITY_TAMER_LOCATOR = ('Comprehensive rules v4.3: 3-4-3; 7-1-3; 13-1-6; 13-1
 _SECURITY_TAMER_TEXT = '[Security] Play this card without paying the cost.'
 _SECURITY_OPTION_PLACE_TEXT = '[Security] Place this card in the battle area.'
 _INHERITED_JAMMING = "＜Jamming＞ (This Digimon can't be deleted in battles against Security Digimon.)"
+_BT25_078_RETALIATION = ('＜Retaliation＞ (When only this Digimon is deleted in battle, '
+                         'delete the Digimon it battled.)')
 
 
 def _tuples(value):
@@ -2486,6 +2488,10 @@ def _declare_attack(context, before, command, source):
                     raise RuntimeHalt('RULE_ATTACK_OBSERVER_UNREVIEWED: ' + physical)
                 if other_key == key and physical != top and '[When Attacking]' in text:
                     raise RuntimeHalt('RULE_ATTACK_INHERITED_EFFECT_UNREVIEWED: ' + physical)
+                if other_key==key and physical!=top and '＜' in text:
+                    if not (_physical_number(physical)=='BT25-078'
+                            and field=='inherited_text' and text==_BT25_078_RETALIATION):
+                        raise RuntimeHalt('RULE_ATTACK_INHERITED_KEYWORD_UNREVIEWED: '+physical)
     top_text = context.card(seat, _physical_number(top)).effect_text('main_text')
     if _EX13_019_ATTACK in top_text.splitlines() and _physical_number(top) == 'EX13-019':
         effect_id = 'EX13-019.attack_play_tamer'
@@ -2712,6 +2718,16 @@ def _confirm_attack(context, before, command, source):
     if card.kind == 'Option' and card.effect_text('security_text') == _SECURITY_OPTION_PLACE_TEXT:
         return _confirm_security_option_place(context, before, command, source, checked, card)
     if card.kind == 'Digimon' and not card.effect_text('security_text'):
+        attacker_dp=context.card(seat,_physical_number(attacker['cards'][-1])).to_dict()['dp']
+        security_dp=card.to_dict()['dp']
+        if (type(attacker_dp) is int and type(security_dp) is int
+                and attacker_dp<=security_dp
+                and any(_physical_number(physical)=='BT25-078'
+                    and context.card(seat,'BT25-078').effect_text('inherited_text')
+                       ==_BT25_078_RETALIATION
+                    for physical in attacker['cards'][:-1])):
+            raise RuntimeHalt('RULE_RETALIATION_SECURITY_BATTLE_REVIEW_REQUIRED: '
+                +attack['attacker'])
         return _confirm_plain_security_digimon(context, before, command, source,
             checked, card, attacker)
     if (card.number != 'EX13-069' or card.kind != 'Tamer'

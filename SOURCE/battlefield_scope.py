@@ -40,6 +40,8 @@ _AERO_PROTECTION_LINE = ("[All Turns] Your opponent's effects can't reduce this 
                          "Digimon's DP, return its stacked cards to the hand or deck, or trash them.")
 _EX13_019_INHERITED_JAMMING = "＜Jamming＞ (This Digimon can't be deleted in battles against Security Digimon.)"
 _EX13_019_MAIN_JAMMING = '＜Jamming＞'
+_BT25_078_RETALIATION = ('＜Retaliation＞ (When only this Digimon is deleted in battle, '
+                         'delete the Digimon it battled.)')
 
 
 def _exact_aero_main(definition):
@@ -122,6 +124,11 @@ def _attack_source_dependencies(runtime, owner, anchor, source, field, event):
                     raise RuntimeHalt('ATTACK_TRIGGER_UNSUPPORTED: '+source.card_number+' '+field+' source='+source.key)
             elif stage=='END' and 'End of Attack' in headers and owner==actor and anchor==attacker:
                 raise RuntimeHalt('ATTACK_END_TRIGGER_UNSUPPORTED: '+source.card_number+' '+field+' source='+source.key)
+            continue
+        if (source.card_number=='BT25-078' and field=='inherited_text'
+                and line==_BT25_078_RETALIATION):
+            if participant and stage=='CONFIRM':
+                raise RuntimeHalt('ATTACK_RETALIATION_BATTLE_REVIEW_REQUIRED: '+source.key)
             continue
         clause=body.split(',',1)[0]
         if clause.startswith('When '):

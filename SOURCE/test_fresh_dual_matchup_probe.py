@@ -21,8 +21,9 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
             learning_state=LearningState(), max_commands=60,
             player_policy='BOARD_TEXT_HISTORY_STYLED', rules_mode='STRICT')
         self.assertEqual(record['status'], 'HALT')
-        self.assertIn('ATTACK_KEYWORD_UNSUPPORTED: BT25-078 inherited_text',record['halt_reason'])
-        self.assertEqual(len(record['commands']),22)
+        self.assertEqual(record['halt_reason'],
+            'RULE_RETALIATION_SECURITY_BATTLE_REVIEW_REQUIRED: A:BT25-082#1')
+        self.assertEqual(len(record['commands']),25)
         play, search = record['commands'][14:16]
         self.assertEqual(play['result']['triggered_effects'],['BT19-061.on_play_search'])
         self.assertEqual(play['judge']['accepted'],True)
@@ -33,6 +34,9 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
         self.assertEqual(search['judge']['accepted'],True)
         self.assertEqual(search['semantic_gate']['status'],'ALGORITHM_CHECK_PASSED')
         gate=SemanticGate(load_context_file(ROOT/CONTEXT),ROOT)
+        blackgatomon=gate.context.card('A','BT25-082')
+        self.assertNotIn('[When Attacking]',blackgatomon.effect_text('main_text'))
+        self.assertIn('[When Attacking]',blackgatomon.effect_text('inherited_text'))
         for choice in ({'selected':[]},
                        {'selected':['B:BT10-003#1']},
                        {'selected':['B:BT19-051#2','B:BT19-061#3']},
@@ -56,6 +60,15 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
                              (new['command'],new['seat'],new['args']))
             self.assertEqual(old['before']['state'],new['before']['state'])
             self.assertEqual(old['after']['state'],new['after']['state'])
+        declare,counter,block,confirm=record['commands'][21:25]
+        self.assertEqual(declare['command'],'DECLARE_ATTACK')
+        self.assertEqual(declare['result']['window'],'COUNTER')
+        self.assertNotIn('triggered_effects',declare['result'])
+        self.assertEqual(declare['after']['state']['pending'],[])
+        self.assertEqual(counter['args']['card'],None)
+        self.assertEqual(block['args']['card'],None)
+        self.assertEqual(confirm['command'],'CONFIRM_ATTACK')
+        self.assertEqual(confirm['before'],confirm['after'])
         self.assertTrue(replay_game(record, ROOT)['exact_match'])
 
 
