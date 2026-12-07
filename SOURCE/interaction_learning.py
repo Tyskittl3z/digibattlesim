@@ -151,6 +151,7 @@ def _action(candidate, seat):
             'ASSEMBLY_PLAY': {'kind', 'hand_key', 'materials', 'printed_cost', 'legality'},
             'USE_OPTION': {'kind', 'hand_key', 'printed_cost', 'legality'},
             'UNKNOWN_OPTION_ACTION': {'kind', 'hand_key', 'printed_cost', 'legality'},
+            'UNKNOWN_DUAL_OPTION_ACTION': {'kind', 'hand_key', 'declared_side', 'printed_cost', 'legality'},
             'OPTION_DELAY': {'kind', 'source_key', 'legality'},
             'UNKNOWN_DELAY_ACTION': {'kind', 'source_key', 'legality'},
             'BREEDING_CHOICE': {'kind', 'action'},
@@ -166,11 +167,14 @@ def _action(candidate, seat):
             'PLAY_CARD': {'kind', 'hand_key'}, 'USE_OPTION': {'kind', 'hand_key'},
             'ASSEMBLY_PLAY': {'kind', 'hand_key', 'materials'},
             'UNKNOWN_OPTION_ACTION': {'kind', 'hand_key'},
+            'UNKNOWN_DUAL_OPTION_ACTION': {'kind', 'hand_key', 'declared_side'},
             'OPTION_DELAY': {'kind', 'source_key'}, 'UNKNOWN_DELAY_ACTION': {'kind', 'source_key'},
             'BREEDING_CHOICE': {'kind', 'action'},
         }
         _require(required.get(kind, {'kind', 'source_key', 'hand_key', 'route_index'}) <= set(candidate),
                  'ACTION_REQUIRED_FIELDS')
+        if kind == 'UNKNOWN_DUAL_OPTION_ACTION':
+            _require(candidate['declared_side']=='OPTION','ACTION_DUAL_DECLARATION')
         if kind == 'BREEDING_CHOICE':
             _require(candidate['action'] in ('skip', 'hatch', 'promote'), 'ACTION_BREEDING_ACTION')
     elif {'source_key', 'hand_key', 'route_index'} <= set(candidate):

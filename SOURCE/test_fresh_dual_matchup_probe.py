@@ -21,7 +21,7 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
             learning_state=LearningState(), max_commands=60,
             player_policy='BOARD_TEXT_HISTORY_STYLED', rules_mode='STRICT')
         self.assertEqual(record['status'], 'HALT')
-        self.assertIn('PRINTED_BATTLE_EVOLUTION_ROUTE_UNSUPPORTED',record['halt_reason'])
+        self.assertIn('ATTACK_KEYWORD_UNSUPPORTED: BT25-078 inherited_text',record['halt_reason'])
         self.assertEqual(len(record['commands']),22)
         play, search = record['commands'][14:16]
         self.assertEqual(play['result']['triggered_effects'],['BT19-061.on_play_search'])
@@ -46,6 +46,12 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
         prior=json.loads((ROOT/'ARTIFACTS/fresh-matchup-2026-12-04/game-0000-first-card-effect-halt.json').read_text())
         self.assertEqual(record['seed'],prior['seed'])
         for old, new in zip(prior['commands'][:14],record['commands'][:14]):
+            self.assertEqual((old['command'],old['seat'],old['args']),
+                             (new['command'],new['seat'],new['args']))
+            self.assertEqual(old['before']['state'],new['before']['state'])
+            self.assertEqual(old['after']['state'],new['after']['state'])
+        prior_search=json.loads((ROOT/'ARTIFACTS/fresh-matchup-2026-12-04/game-0000-after-bt19-search-halt.json').read_text())
+        for old, new in zip(prior_search['commands'][:21],record['commands'][:21]):
             self.assertEqual((old['command'],old['seat'],old['args']),
                              (new['command'],new['seat'],new['args']))
             self.assertEqual(old['before']['state'],new['before']['state'])

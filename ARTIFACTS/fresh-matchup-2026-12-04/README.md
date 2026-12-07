@@ -33,13 +33,25 @@ The original first-card-effect halt is preserved in
 the top-3 search must add 1 eligible card when possible. The new strict judge
 checks that choice and sends the other revealed cards to trash, as printed.
 
-The latest checkpoint, `game-0000-after-bt19-search-halt.json`, uses the same
+The earlier checkpoint, `game-0000-after-bt19-search-halt.json`, uses the same
 seed, first player, Bot A/B policies, and first 14 choices and physical states.
 The BT19-061 play and search passed the engine, strict rule gate, physical
 judge, and Bot C tracker. Its next halt is on command 22, during a candidate
 digivolution route involving BT25-082 and BT21-074: the imported wording
 `Multicolor 4 from Sup.` is not yet reviewed. The halted command leaves the
 board unchanged. `bt19-search-prefix-proof.json` records the prefix check,
-and exact replay of the new checkpoint passed. This diagnostic has zero
+and exact replay of that checkpoint passed.
+
+Bandai prints Satellamon BT21-074 with a `Multicolor 4 from Sup.` route. The
+Comprehensive Rules v4.4 section 2-4-3 defines multicolor as a card with
+multiple colors. The current route readers now check both multicolor and the
+printed `Sup./Appmon` form, so that route is not offered for BlackGatomon.
+The latest checkpoint, `game-0000-after-appmon-route-halt.json`, preserves the
+previous 21 accepted commands and stops on Bot A's proposed attack because
+Gazimon BT25-078 supplies inherited Retaliation. The attack has not changed
+the state. `appmon-route-prefix-proof.json` records the source-bound prefix
+comparison and exact replay.
+
+This diagnostic has zero
 fact-finding and final-evaluation credit; no learning update or cohort game
 has run. The previous Ulforce checkpoint remains separate.

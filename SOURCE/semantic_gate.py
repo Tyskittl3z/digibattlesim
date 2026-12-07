@@ -165,6 +165,24 @@ def _physical_number(key):
     return key.split(':', 1)[1].split('#', 1)[0]
 
 
+def _normal_cost(condition, base):
+    """Read printed level or Appmon rank routes independently of the engine."""
+    level_route=re.fullmatch(
+        r'((?:(?:Red|Blue|Yellow|Green|Black|Purple|White)\s*)+)\s+(\d+) from Lv\.(\d+)',
+        condition)
+    if level_route:
+        colors,cost,level=level_route.groups()
+        requirements=set(re.findall(r'Red|Blue|Yellow|Green|Black|Purple|White',colors))
+        return (int(cost) if base.get('level')==int(level)
+                and requirements.intersection(base['colors']) else None)
+    rank_route=re.fullmatch(r'Multicolor (\d+) from (Sup\.)',condition)
+    if rank_route:
+        cost,rank=rank_route.groups()
+        return (int(cost) if base.get('form')==rank+'/Appmon'
+                and len(set(base.get('colors',())))>=2 else None)
+    raise RuntimeHalt('RULE_PRINTED_ROUTE_UNREVIEWED: '+condition)
+
+
 def _special_cost(condition, base):
     legacy = re.fullmatch(r'\[Digivolve\] (\d+) from (.+)', condition)
     if legacy:
@@ -473,13 +491,9 @@ def _breeding_evolution(context, before, command, source):
             raise RuntimeHalt('RULE_BREEDING_EFFECT_UNREVIEWED: ' + physical)
     routes = []
     for condition in card_def.get('normal_digivolution', {}).values():
-        match = re.fullmatch(r'((?:(?:Red|Blue|Yellow|Green|Black|Purple|White)\s*)+)\s+(\d+) from Lv\.(\d+)', condition)
-        if match is None:
-            raise RuntimeHalt('RULE_PRINTED_ROUTE_UNREVIEWED: ' + str(condition))
-        colors, cost, level = match.groups()
-        accepted = set(re.findall(r'Red|Blue|Yellow|Green|Black|Purple|White', colors))
-        if base_def.get('level') == int(level) and accepted.intersection(base_def['colors']):
-            routes.append({'cost': int(cost), 'basis': 'PRINTED_NORMAL',
+        cost = _normal_cost(condition,base_def)
+        if cost is not None:
+            routes.append({'cost': cost, 'basis': 'PRINTED_NORMAL',
                 'printed_condition': condition, 'definition_sha256': definition.definition_sha256,
                 'status': 'PRINTED_CANDIDATE_NOT_FULL_ACTION_LEGALITY'})
     for condition in card_def.get('special_conditions', {}).get('[Special Digivolution Condition]', '').splitlines():
@@ -2273,13 +2287,9 @@ def _battle_evolution(context, before, command, source):
         raise RuntimeHalt('RULE_BATTLE_EVOLUTION_TYPE_INVALID')
     routes = []
     for condition in card_def['normal_digivolution'].values():
-        match = re.fullmatch(r'((?:(?:Red|Blue|Yellow|Green|Black|Purple|White)\s*)+)\s+(\d+) from Lv\.(\d+)', condition)
-        if match is None:
-            raise RuntimeHalt('RULE_PRINTED_ROUTE_UNREVIEWED: ' + condition)
-        colors, cost, level = match.groups()
-        accepted = set(re.findall(r'Red|Blue|Yellow|Green|Black|Purple|White', colors))
-        if base_def['level'] == int(level) and accepted.intersection(base_def['colors']):
-            routes.append({'cost': int(cost), 'basis': 'PRINTED_NORMAL',
+        cost=_normal_cost(condition,base_def)
+        if cost is not None:
+            routes.append({'cost': cost, 'basis': 'PRINTED_NORMAL',
                 'printed_condition': condition, 'definition_sha256': definition.definition_sha256,
                 'status': 'PRINTED_CANDIDATE_NOT_FULL_ACTION_LEGALITY'})
     for condition in card_def.get('special_conditions', {}).get('[Special Digivolution Condition]', '').splitlines():

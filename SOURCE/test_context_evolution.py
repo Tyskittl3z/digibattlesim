@@ -1,12 +1,28 @@
 import unittest
 from pathlib import Path
-from context_evolution import printed_evolution_options, UnsupportedEvolutionCondition, _special
+from context_evolution import printed_evolution_options, UnsupportedEvolutionCondition, _normal, _special
 from match_context import CardDefinition, MatchContext
 from matchup_readiness import load_context_file
+from semantic_gate import _normal_cost
 from test_selected_mechanics import selected_context
 
 
 class EvolutionTests(unittest.TestCase):
+    def test_printed_multicolor_appmon_rank_route_requires_both(self):
+        context=load_context_file(Path(__file__).resolve().parents[1] /
+            'ARTIFACTS/fresh-matchup-2026-12-04/context.json')
+        routes=printed_evolution_options(context,'A','BT25-082','BT21-074')
+        self.assertEqual([(r.cost,r.printed_condition) for r in routes],[
+            (3,'[Digivolve] Lv.4 w/[Three Musketeers] in text: Cost 3'),
+            (4,'Purple Black 4 from Lv.4')])
+        base={'form':'Sup./Appmon','colors':['Purple','Black'],'level':4}
+        self.assertEqual(_normal('Multicolor 4 from Sup.',base),4)
+        self.assertEqual(_normal_cost('Multicolor 4 from Sup.',base),4)
+        self.assertIsNone(_normal('Multicolor 4 from Sup.',{**base,'colors':['Purple']}))
+        self.assertIsNone(_normal_cost('Multicolor 4 from Sup.',{**base,'colors':['Purple']}))
+        self.assertIsNone(_normal('Multicolor 4 from Sup.',{**base,'form':'Champion'}))
+        self.assertIsNone(_normal_cost('Multicolor 4 from Sup.',{**base,'form':'Champion'}))
+
     def test_printed_in_text_route_reads_egg_inherited_text(self):
         context = load_context_file(Path(__file__).resolve().parents[1] /
             'ARTIFACTS/fresh-matchup-2026-12-04/context.json')

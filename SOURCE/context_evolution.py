@@ -26,11 +26,16 @@ COLORS = ('Red', 'Blue', 'Yellow', 'Green', 'Black', 'Purple', 'White')
 
 def _normal(raw, base):
     match = re.fullmatch(r'((?:(?:Red|Blue|Yellow|Green|Black|Purple|White)\s*)+)\s+(\d+) from Lv\.(\d+)', raw)
-    if not match:
-        raise UnsupportedEvolutionCondition('Unsupported printed normal route: ' + raw)
-    colors, cost, level = match.groups()
-    accepted = set(re.findall('|'.join(COLORS), colors))
-    return int(cost) if base.get('level') == int(level) and accepted.intersection(base['colors']) else None
+    if match:
+        colors, cost, level = match.groups()
+        accepted = set(re.findall('|'.join(COLORS), colors))
+        return int(cost) if base.get('level') == int(level) and accepted.intersection(base['colors']) else None
+    appmon = re.fullmatch(r'Multicolor (\d+) from (Sup\.)', raw)
+    if appmon:
+        cost, rank = appmon.groups()
+        return (int(cost) if base.get('form') == rank+'/Appmon'
+                and len(set(base.get('colors', ()))) >= 2 else None)
+    raise UnsupportedEvolutionCondition('Unsupported printed normal route: ' + raw)
 
 
 def _special(raw, base):

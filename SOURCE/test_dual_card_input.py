@@ -9,6 +9,7 @@ from match_context import CardDefinition, MatchContext
 from matchup_readiness import load_context_file
 from semantic_gate import SemanticGate
 from semantic_gate import _special_cost
+from interaction_learning import _action
 from test_match_context import fixture
 
 
@@ -81,6 +82,7 @@ class DualCardInputTests(unittest.TestCase):
                          ['UNKNOWN_DUAL_OPTION_ACTION'])
         self.assertEqual(actions[0]['declared_side'], 'OPTION')
         self.assertEqual(actions[0]['printed_cost'], 6)
+        self.assertEqual(_action(actions[0],'A')['declared_side'],'OPTION')
         before = runtime.snapshot()
         with self.assertRaisesRegex(RuntimeHalt, 'DUAL_OPTION_ACTION_UNREVIEWED'):
             _apply(runtime, actions[0]['kind'], 'A', actions[0], None)

@@ -1,0 +1,14 @@
+{
+  "accepted_fact_finding_credit": 0,
+  "current_record": "38658edb6c35254bb74784a05338690230228a865a1ec61a6fd5c9f0340d22b8",
+  "exact_replay": true,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "newly_accepted_commands": 0,
+  "next_halt": "ATTACK_KEYWORD_UNSUPPORTED: BT25-078 inherited_text source=A:BT25-078#1",
+  "preserved_accepted_commands": 21,
+  "preserved_choice_args_and_physical_states": true,
+  "previous_record": "6f25a8927917cdef1ea263ed3f0c04149c9da3ab82664477c4e39bee520caff9",
+  "schema": "fresh-matchup-prefix-proof-v1",
+  "seed": 3885992243947447115
+}
