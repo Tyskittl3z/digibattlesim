@@ -28,6 +28,11 @@ _PLAY_LOCATOR = 'Comprehensive rules v4.3: 1-3-11-1; 4-2; 6-5-1-1; 7-1-1 through
 _EX13_017_SEARCH = ('[When Moving] [On Play] Reveal the top 3 cards of your deck. '
     'Add 1 card with [Veedramon] in its text or the [Royal Knight] trait among them '
     'to the hand. Return the rest to the bottom of the deck.')
+_BT19_061_SEARCH = ('This card is also treated as [Sparrowmon] for DigiXros.\n'
+    '[On Play] [When Digivolving] Reveal the top 3 cards of your deck. Add 1 card '
+    'with the [Xros Heart] or [Blue Flare] trait among them to the hand. Trash the rest.\n'
+    '[On Deletion] You may place 1 Digimon card with the [Xros Heart] or [Blue Flare] '
+    'trait from your hand or trash under any of your Tamers.')
 _EX13_019_ATTACK = ('[When Attacking] [Once Per Turn] You may play 1 Tamer card with '
                     '[Veedramon] in its text from your hand with the cost reduced by 2.')
 _EX13_022_PLAY = ('[On Play] [When Digivolving] [When Attacking] [Once Per Turn] You may '
@@ -618,6 +623,8 @@ def _play_card(context, before, command, source):
     text = definition['main_text']
     if definition['card_number'] == 'EX13-017' and text == _EX13_017_SEARCH:
         effect_id = 'EX13-017.on_play_search'
+    elif definition['card_number'] == 'BT19-061' and text == _BT19_061_SEARCH:
+        effect_id = 'BT19-061.on_play_search'
     elif definition['card_number'] == 'P-138' and text == _P_138_SEARCH:
         effect_id = 'P-138.on_play_search'
     elif (definition['card_number'] == 'BT11-112'
@@ -721,6 +728,8 @@ def _resolve_pending(context, before, command, source):
         return _resolve_rina_evolution(context, before, command, source, pending)
     if pending['effect_id'] == 'P-138.on_play_search':
         return _resolve_promo_search(context, before, command, source, pending)
+    if pending['effect_id'] == 'BT19-061.on_play_search':
+        return _resolve_bt19_search(context, before, command, source, pending)
     if pending['effect_id'] == 'EX13-023.return_fewest':
         return _resolve_ulforce_return(context, before, command, source, pending)
     if pending['effect_id'] != 'EX13-017.on_play_search':
@@ -762,6 +771,46 @@ def _resolve_pending(context, before, command, source):
         new['phase'] = 'END_OF_TURN'
     return expected, {'revealed': revealed, 'selected': selected, 'bottom_order': bottom,
         'bottom_order_convention': 'first element is bottommost', 'status': 'EXPERIMENTAL'}
+
+
+def _resolve_bt19_search(context, before, command, source, pending):
+    """Independently check the encountered BT19-061 reveal and Q3118 choice."""
+    state=before['state']
+    seat=command['seat']
+    if (len(state['pending'])!=1 or state['attack'] is not None
+            or state['resolving_option'] is not None or seat!=state['active']
+            or pending['seat']!=seat or pending['field']!='main_text'
+            or pending['source'] not in state['battle'][seat]
+            or state['battle'][seat][pending['source']]['instance_id']!=pending['instance']
+            or set(state['battle'][seat])!={pending['source']}
+            or state['battle']['B' if seat=='A' else 'A']
+            or context.card(seat,_physical_number(pending['source'])).effect_text('main_text')
+               !=_BT19_061_SEARCH):
+        raise RuntimeHalt('RULE_BT19_SEARCH_WINDOW_UNREVIEWED')
+    choice=command['args'].get('choice')
+    if not isinstance(choice,dict) or set(choice)!={'selected'}:
+        raise RuntimeHalt('RULE_BT19_SEARCH_CHOICE_INVALID')
+    selected=choice['selected']
+    deck=state['zones'][seat]['deck']
+    revealed=list(reversed(deck[-3:]))
+    eligible=[key for key in revealed if {'Xros Heart','Blue Flare'} &
+        set(context.card(seat,_physical_number(key)).to_dict()['traits'])]
+    if (not isinstance(selected,list) or any(not isinstance(key,str) for key in selected)
+            or len(selected)!=(1 if eligible else 0)
+            or (selected and selected[0] not in eligible)):
+        raise RuntimeHalt('RULE_BT19_SEARCH_SELECTION_INVALID')
+    expected=copy.deepcopy(before)
+    new=expected['state']
+    new['pending']=[]
+    new_deck=new['zones'][seat]['deck']
+    if revealed:del new_deck[-len(revealed):]
+    new['zones'][seat]['hand'].extend(selected)
+    trashed=[key for key in revealed if key not in selected]
+    new['zones'][seat]['trash'].extend(trashed)
+    if new['phase']=='MAIN' and new['memory']<0:
+        new['phase']='END_OF_TURN'
+    return expected, {'revealed':revealed,'selected':selected,'trashed':trashed,
+        'status':'EXPERIMENTAL'}
 
 
 def _resolve_attack_tamer(context, before, command, source, pending):

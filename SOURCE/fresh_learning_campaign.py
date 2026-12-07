@@ -153,6 +153,8 @@ def _bind_choices(command, tracker, context, pilots):
                 value = values[-2]['chosen'] if len(values) > 1 else None
                 expected = ({'activate': True, 'bottom_order': values[-1]['chosen']}
                             if value is True else {'selected': value, 'bottom_order': values[-1]['chosen']})
+            elif selected['effect_id']=='BT19-061.on_play_search':
+                expected={'selected':values[-1]['chosen']} if values else None
             else:
                 expected = values[-1]['chosen'] if values else None
             _same(args.get('choice'), expected, 'PENDING_VALUE')

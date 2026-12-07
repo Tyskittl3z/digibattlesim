@@ -263,6 +263,8 @@ def pending_choice(runtime, seat, selected, pilot):
     if effect in {spec[0] for spec in SEARCH_SPECS.values()}:
         exposed = search_choices(runtime, seat, selected['source'])
         chosen = pilot.choose(view, exposed['selections'])
+        if exposed.get('remainder_destination')=='trash':
+            return {'selected':chosen}
         remainder = [key for key in exposed['revealed'] if key not in chosen]
         return {'selected': chosen, 'bottom_order': pilot.bottom_order(remainder)}
     from selected_mechanics import selected_pending_choices

@@ -21,7 +21,7 @@ from selected_contexts import require_selected_context
 
 _ACTIONS = frozenset(('play_plain', 'play_search', 'breeding_evolve', 'battle_evolve','attack_plain', 'use_option'))
 _PLAIN_TOPS = frozenset(('EX1-013', 'ST7-05', 'BT9-011'))
-_SEARCH_TOPS = frozenset(('BT11-023','P-138','EX13-017','EX2-008','EX8-009'))
+_SEARCH_TOPS = frozenset(('BT11-023','P-138','EX13-017','EX2-008','EX8-009','BT19-061'))
 _OTHER_TIMINGS_TOPS = frozenset(('BT12-016','BT12-029','BT17-013','BT17-016','BT19-007',
     'BT19-009','BT19-080','BT22-022','EX13-019','EX13-069','EX8-012','EX8-015'))
 _RESOLVED_PLAY_TOPS = frozenset(('BT11-112','BT22-085','BT22-023'))
@@ -240,8 +240,8 @@ def assert_combat_consequences_scope(runtime, deletions, *, security_owner=None,
 def assert_basic_board_scope(runtime, action, root, *, event=None, within_effect=False):
     """Validate source metadata and dependencies at the selected action timing.
 
-    ``action`` must explicitly name one supported basic action. The five search
-    tops require their complete pinned main text to equal a known self-search
+    ``action`` must explicitly name one supported basic action. Search tops
+    require their complete pinned main text to equal a known search
     effect. Attack event records inspect participants' active combat fields;
     unrelated inherited sources are checked against the actual event.
     ``root`` supplies the locked context and hash-bound official source bytes.
@@ -332,6 +332,10 @@ def assert_basic_board_scope(runtime, action, root, *, event=None, within_effect
             if physical.card_number in _SEARCH_TOPS:
                 from search_effects import SEARCH_SPECS
                 expected_main=SEARCH_SPECS[physical.card_number][1]
+                if physical.card_number=='BT19-061':
+                    expected_main=('This card is also treated as [Sparrowmon] for DigiXros.\n'
+                        +expected_main+'\n[On Deletion] You may place 1 Digimon card with the '
+                        '[Xros Heart] or [Blue Flare] trait from your hand or trash under any of your Tamers.')
             if other_timing:
                 from printed_triggers import trigger_lines
                 # Original context/hash pin above fixes the complete wording.

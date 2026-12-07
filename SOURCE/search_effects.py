@@ -1,7 +1,8 @@
 """Exact selected On Play searches, EXPERIMENTAL; zero full-match credit.
 
 Deck arrays run bottom to top. The first bottom_order key is bottommost.
-No trigger detection, strategic selection, or automatic ordering is performed.
+BT19-061 sends unselected reveals to trash in revealed order and has no
+bottom-order choice. No trigger detection or strategic selection is performed.
 Evidence locators identify each exact base-card popup, not alternate printings.
 Q2066/2067, Q4244/4245 and Q3289/3290 require maximal legal selection.
 Full context definitions, full main_text and official source bytes stay bound.
@@ -17,8 +18,9 @@ SEARCH_SPECS = {
  'BT11-023': ('BT11-023.on_play_search', '[On Play] Reveal the top 3 cards of your deck. Add 1 Digimon card with [Veedramon] in its name and 1 blue Tamer card among them to your hand. Place the rest at the bottom of your deck in any order.', 3),
  'P-138': ('P-138.on_play_search', '[On Play] [When Digivolving] Reveal the top 3 cards of your deck. Add 1 Digimon card with [Veedramon] in its name and 1 blue Tamer card among them to the hand. Return the rest to the bottom of the deck.', 3),
  'EX2-008': ('EX2-008.on_play_search', '[On Play] Reveal the top 4 cards of your deck. Add 1 card with [Growlmon] or [Gallantmon] in its name and 1 [Takato Matsuki] among them to your hand. Place the remaining cards at the bottom of your deck in any order.', 4),
+ 'BT19-061': ('BT19-061.on_play_search', '[On Play] [When Digivolving] Reveal the top 3 cards of your deck. Add 1 card with the [Xros Heart] or [Blue Flare] trait among them to the hand. Trash the rest.', 3),
 }
-_QA = {'EX13-017':'Q7255 (printed-text definition)', 'EX8-009':'exact On Play text; Q3874 concerns inherited effect only','BT11-023':'Q2066/Q2067','P-138':'Q4244/Q4245','EX2-008':'Q3289/Q3290'}
+_QA = {'EX13-017':'Q7255 (printed-text definition)', 'EX8-009':'exact On Play text; Q3874 concerns inherited effect only','BT11-023':'Q2066/Q2067','P-138':'Q4244/Q4245','EX2-008':'Q3289/Q3290','BT19-061':'Q3118 (maximum eligible selection); Q3119 (DigiXros-only name)'}
 
 
 def _selection_alternatives(keys, slots):
@@ -58,6 +60,10 @@ def search_choices(runtime, seat, source_key):
         raise RuntimeHalt('SEARCH_SOURCE_UNSUPPORTED')
     if runtime.halted or runtime.state.terminal:
         raise RuntimeHalt('SEARCH_ACTIVATION_WINDOW_REQUIRED')
+    if (source.card_number == 'BT19-061' and runtime.state.phase != 'SCENARIO'
+            and (set(runtime.state.battle[seat]) != {source_key}
+                 or runtime.state.battle['B' if seat=='A' else 'A'])):
+        raise RuntimeHalt('SEARCH_TRASH_BOARD_UNREVIEWED')
     if runtime.state.phase!='SCENARIO':
         # A choice query must not turn an old search card into a private deck
         # oracle. Live play currently supports a sole forced mandatory search,
@@ -72,11 +78,14 @@ def search_choices(runtime, seat, source_key):
                 raise RuntimeHalt('SEARCH_ACTIVATION_WINDOW_REQUIRED')
     count = SEARCH_SPECS[source.card_number][2]
     revealed = list(reversed(runtime.state.zones[seat]['deck'][-count:]))
-    slots = (set(),) if source.card_number == 'EX13-017' else (set(),set())
+    slots = (set(),) if source.card_number in ('EX13-017','BT19-061') else (set(),set())
     for physical in revealed:
         card = runtime.context.card(seat,physical.card_number)
         if source.card_number == 'EX13-017':
             first = _has_veedramon_text(card) or 'Royal Knight' in card.to_dict()['traits']
+            second = False
+        elif source.card_number == 'BT19-061':
+            first = bool({'Xros Heart','Blue Flare'} & set(card.to_dict()['traits']))
             second = False
         elif source.card_number in ('EX2-008','EX8-009'):
             first = any(n in card.name for n in ('Growlmon','Gallantmon'))
@@ -87,12 +96,32 @@ def search_choices(runtime, seat, source_key):
         if first: slots[0].add(physical.key)
         if second: slots[1].add(physical.key)
     keys = [c.key for c in revealed]
-    return {'revealed':keys,'selections':_selection_alternatives(keys,slots),
-            'bottom_order_convention':'first element is bottommost'}
+    result={'revealed':keys,'selections':_selection_alternatives(keys,slots)}
+    if source.card_number == 'BT19-061':
+        result['remainder_destination']='trash'
+    else:
+        result['bottom_order_convention']='first element is bottommost'
+    return result
 
 
 def resolve_search(runtime,seat,source_key,choice):
     options = search_choices(runtime,seat,source_key)
+    if 'remainder_destination' in options:
+        if not isinstance(choice,dict) or set(choice)!={'selected'}:
+            raise RuntimeHalt('SEARCH_CHOICE_INVALID')
+        selected=choice['selected']
+        if (not isinstance(selected,list) or any(not isinstance(k,str) for k in selected)
+                or selected not in options['selections']):
+            raise RuntimeHalt('SEARCH_SELECTION_INVALID')
+        deck=runtime.state.zones[seat]['deck']
+        revealed=options['revealed']
+        cards={c.key:c for c in deck[-len(revealed):]} if revealed else {}
+        if revealed:del deck[-len(revealed):]
+        runtime.state.zones[seat]['hand'].extend(cards[k] for k in selected)
+        trashed=[k for k in revealed if k not in selected]
+        runtime.state.zones[seat]['trash'].extend(cards[k] for k in trashed)
+        return {'revealed':revealed,'selected':selected,'trashed':trashed,
+                'status':'EXPERIMENTAL'}
     if not isinstance(choice,dict) or set(choice)!={'selected','bottom_order'}:
         raise RuntimeHalt('SEARCH_CHOICE_INVALID')
     selected,bottom = choice['selected'],choice['bottom_order']

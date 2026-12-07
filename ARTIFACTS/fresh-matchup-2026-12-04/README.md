@@ -28,11 +28,18 @@ side. See `dual-ruling-source.json` and its pinned HTML.
 
 Fresh diagnostic Game 0000 uses seed `3885992243947447115`, first player A,
 styled Bot A/B policies with no imported match history, and the strict judge.
-The latest record, `game-0000-first-card-effect-halt.json`, contains 14 accepted
-actions and halts on command 15: Bot B proposes `PLAY_CARD` with BT19-061 at
-2 memory. Its printed [On Play] top-3 search is not yet judged. The halted
-command leaves the board unchanged. Exact replay and the prior successful
-prefix comparison passed. Earlier source-bound halt records are preserved.
-Bot C logged the accepted actions. This diagnostic has zero fact-finding and
-final-evaluation credit; no learning update or cohort game has run. The
-previous Ulforce checkpoint remains separate.
+The original first-card-effect halt is preserved in
+`game-0000-first-card-effect-halt.json`. Bandai's BT19-061 Q3118 confirms that
+the top-3 search must add 1 eligible card when possible. The new strict judge
+checks that choice and sends the other revealed cards to trash, as printed.
+
+The latest checkpoint, `game-0000-after-bt19-search-halt.json`, uses the same
+seed, first player, Bot A/B policies, and first 14 choices and physical states.
+The BT19-061 play and search passed the engine, strict rule gate, physical
+judge, and Bot C tracker. Its next halt is on command 22, during a candidate
+digivolution route involving BT25-082 and BT21-074: the imported wording
+`Multicolor 4 from Sup.` is not yet reviewed. The halted command leaves the
+board unchanged. `bt19-search-prefix-proof.json` records the prefix check,
+and exact replay of the new checkpoint passed. This diagnostic has zero
+fact-finding and final-evaluation credit; no learning update or cohort game
+has run. The previous Ulforce checkpoint remains separate.
