@@ -42,6 +42,9 @@ _EX13_019_INHERITED_JAMMING = "＜Jamming＞ (This Digimon can't be deleted in b
 _EX13_019_MAIN_JAMMING = '＜Jamming＞'
 _BT25_078_RETALIATION = ('＜Retaliation＞ (When only this Digimon is deleted in battle, '
                          'delete the Digimon it battled.)')
+_BT25_082_EVOLUTION_ONLY = ('[All Turns] While you have a Tamer with [Three Musketeers] '
+    'in its text, this Digimon may digivolve into a [Three Musketeers] trait Digimon '
+    'card for a digivolution cost of 4, ignoring digivolution requirements.')
 
 
 def _exact_aero_main(definition):
@@ -128,7 +131,17 @@ def _attack_source_dependencies(runtime, owner, anchor, source, field, event):
         if (source.card_number=='BT25-078' and field=='inherited_text'
                 and line==_BT25_078_RETALIATION):
             if participant and stage=='CONFIRM':
-                raise RuntimeHalt('ATTACK_RETALIATION_BATTLE_REVIEW_REQUIRED: '+source.key)
+                defender='B' if actor=='A' else 'A'
+                security=runtime.state.zones[defender]['security']
+                checked=(runtime.context.card(defender,security[-1].card_number)
+                         if event['target']=='PLAYER' and security else None)
+                if (checked is None or checked.kind!='Digimon'
+                        or checked.effect_text('security_text')
+                        or '[Security]' in checked.effect_text('main_text')):
+                    raise RuntimeHalt('ATTACK_RETALIATION_BATTLE_REVIEW_REQUIRED: '+source.key)
+            continue
+        if (source.card_number=='BT25-082' and field=='main_text'
+                and line==_BT25_082_EVOLUTION_ONLY):
             continue
         clause=body.split(',',1)[0]
         if clause.startswith('When '):

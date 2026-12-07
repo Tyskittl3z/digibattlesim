@@ -2718,16 +2718,6 @@ def _confirm_attack(context, before, command, source):
     if card.kind == 'Option' and card.effect_text('security_text') == _SECURITY_OPTION_PLACE_TEXT:
         return _confirm_security_option_place(context, before, command, source, checked, card)
     if card.kind == 'Digimon' and not card.effect_text('security_text'):
-        attacker_dp=context.card(seat,_physical_number(attacker['cards'][-1])).to_dict()['dp']
-        security_dp=card.to_dict()['dp']
-        if (type(attacker_dp) is int and type(security_dp) is int
-                and attacker_dp<=security_dp
-                and any(_physical_number(physical)=='BT25-078'
-                    and context.card(seat,'BT25-078').effect_text('inherited_text')
-                       ==_BT25_078_RETALIATION
-                    for physical in attacker['cards'][:-1])):
-            raise RuntimeHalt('RULE_RETALIATION_SECURITY_BATTLE_REVIEW_REQUIRED: '
-                +attack['attacker'])
         return _confirm_plain_security_digimon(context, before, command, source,
             checked, card, attacker)
     if (card.number != 'EX13-069' or card.kind != 'Tamer'
@@ -2858,27 +2848,43 @@ def _confirm_plain_security_digimon(context, before, command, source,
             or checked != state['zones'][defender]['security'][-1]):
         raise RuntimeHalt('RULE_PLAIN_SECURITY_DIGIMON_UNREVIEWED: ' + checked)
     jamming_sources = []
+    retaliation_sources = []
     for index, physical in enumerate(attacker['cards']):
         field = 'main_text' if index == len(attacker['cards']) - 1 else 'inherited_text'
         text = context.card(seat, _physical_number(physical)).effect_text(field)
+        if field=='inherited_text' and '＜Retaliation＞' in text:
+            if _physical_number(physical)!='BT25-078' or text!=_BT25_078_RETALIATION:
+                raise RuntimeHalt('RULE_SECURITY_RETALIATION_SOURCE_UNREVIEWED: '+physical)
+            retaliation_sources.append(physical)
         if '＜Jamming＞' not in text:
             continue
         if field != 'inherited_text' or text != _INHERITED_JAMMING:
             raise RuntimeHalt('RULE_SECURITY_JAMMING_SOURCE_UNREVIEWED: ' + physical)
         jamming_sources.append(physical)
-    if len(jamming_sources) > 1 or (attacker_dp <= security_dp and not jamming_sources):
+    if len(jamming_sources)>1 or len(retaliation_sources)>1:
+        raise RuntimeHalt('RULE_SECURITY_KEYWORD_MULTIPLE_SOURCES_UNREVIEWED')
+    deleted=attacker_dp<=security_dp and not jamming_sources
+    if deleted and not retaliation_sources:
         raise RuntimeHalt('RULE_SECURITY_BATTLE_OUTCOME_UNREVIEWED: ' + checked)
+    if deleted and ('[On Deletion]' in card.effect_text('main_text')
+            or 'when deleted' in card.effect_text('main_text').lower()):
+        raise RuntimeHalt('RULE_SECURITY_RETALIATION_DELETION_TRIGGER_UNREVIEWED: '+checked)
     expected = copy.deepcopy(before)
     new = expected['state']
     new['zones'][defender]['security'].pop()
+    if deleted:
+        new['zones'][seat]['trash'].extend(attacker['cards'])
+        del new['battle'][seat][attack['attacker']]
     new['zones'][defender]['trash'].append(checked)
     new['attack']['checked'] = checked
     new['attack']['window'] = 'END'
     official = card.to_dict()['official_source']
-    return expected, {'success': True, 'checked_card': checked,
-        'attacker_deleted': False, 'security_card_deleted': False,
+    result={'success': True, 'checked_card': checked,
+        'attacker_deleted': bool(deleted), 'security_card_deleted': bool(deleted),
         'source': {'url': official['url'], 'sha256': official['sha256'],
             'locator': '#' + card.number + ' plain Security Digimon printed DP'}}
+    if deleted:result['retaliation_source']=retaliation_sources[0]
+    return expected,result
 
 
 def _end_attack(context, before, command, source):

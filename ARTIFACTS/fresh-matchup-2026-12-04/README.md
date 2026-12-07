@@ -58,12 +58,25 @@ battle; section 11-1-4 requires declaration effects to finish before Counter
 timing. BlackGatomon BT25-082's [When Attacking] line is inherited text, so it
 is inactive while BlackGatomon is the top card. The current strict judge
 accepted Bot A's attack declaration and Bot B's explicit Counter and Block
-declines. The latest checkpoint, `game-0000-retaliation-security-halt.json`,
+declines. The prior checkpoint, `game-0000-retaliation-security-halt.json`,
 stops at command 25 before the 6000 DP attacker battles the 12000 DP Security
 Digimon. Retaliation's security-battle consequence remains unreviewed, so
 neither card moved during the halted action. Exact replay and preservation of
 the previous 21 accepted commands are recorded in
 `retaliation-prefix-proof.json`.
+
+The reviewed security battle now uses manual v4.4 sections 13-1-7, 13-1-8-3,
+14-2-2 through 14-2-4, 15-1-8 and 16-13. The Security Digimon does not get
+deleted by losing a battle; Gazimon's inherited Retaliation is the effect that
+deletes the battled Security Digimon after the 6000 DP attacker loses. The
+checked card and BlackGatomon's stack move to trash, and no other deletion
+effect is active in this exact board. The strict judge checks that movement
+and the opposite, non-triggering DP case. The latest checkpoint,
+`game-0000-after-retaliation-halt.json`, preserves the previous 24 accepted
+commands, accepts the Security battle and end of attack, then halts Bot A's
+proposed Satellamon BT21-074 play before its unreviewed [On Play] effect.
+`retaliation-resolution-prefix-proof.json` records exact replay and prefix
+comparison. No cohort credit or learning update was awarded.
 
 This diagnostic has zero
 fact-finding and final-evaluation credit; no learning update or cohort game

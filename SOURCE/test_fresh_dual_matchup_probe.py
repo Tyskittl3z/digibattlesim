@@ -1,5 +1,6 @@
 """A fresh matchup checks the encountered search and saves the next halt."""
 from pathlib import Path
+import copy
 import json
 import unittest
 
@@ -21,9 +22,8 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
             learning_state=LearningState(), max_commands=60,
             player_policy='BOARD_TEXT_HISTORY_STYLED', rules_mode='STRICT')
         self.assertEqual(record['status'], 'HALT')
-        self.assertEqual(record['halt_reason'],
-            'RULE_RETALIATION_SECURITY_BATTLE_REVIEW_REQUIRED: A:BT25-082#1')
-        self.assertEqual(len(record['commands']),25)
+        self.assertEqual(record['halt_reason'],'RULE_PLAY_CARD_TEXT_UNREVIEWED: BT21-074')
+        self.assertEqual(len(record['commands']),27)
         play, search = record['commands'][14:16]
         self.assertEqual(play['result']['triggered_effects'],['BT19-061.on_play_search'])
         self.assertEqual(play['judge']['accepted'],True)
@@ -60,7 +60,7 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
                              (new['command'],new['seat'],new['args']))
             self.assertEqual(old['before']['state'],new['before']['state'])
             self.assertEqual(old['after']['state'],new['after']['state'])
-        declare,counter,block,confirm=record['commands'][21:25]
+        declare,counter,block,confirm,end=record['commands'][21:26]
         self.assertEqual(declare['command'],'DECLARE_ATTACK')
         self.assertEqual(declare['result']['window'],'COUNTER')
         self.assertNotIn('triggered_effects',declare['result'])
@@ -68,7 +68,33 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
         self.assertEqual(counter['args']['card'],None)
         self.assertEqual(block['args']['card'],None)
         self.assertEqual(confirm['command'],'CONFIRM_ATTACK')
-        self.assertEqual(confirm['before'],confirm['after'])
+        self.assertEqual(confirm['result']['retaliation_source'],'A:BT25-078#1')
+        self.assertTrue(confirm['result']['attacker_deleted'])
+        self.assertTrue(confirm['result']['security_card_deleted'])
+        self.assertEqual(confirm['result']['checked_card'],'B:BT19-014#4')
+        self.assertEqual(confirm['after']['state']['zones']['B']['security'][-1],
+                         confirm['before']['state']['zones']['B']['security'][-2])
+        self.assertIn('B:BT19-014#4',confirm['after']['state']['zones']['B']['trash'])
+        self.assertIn('A:BT25-078#1',confirm['after']['state']['zones']['A']['trash'])
+        self.assertNotIn('A:BT25-082#1',confirm['after']['state']['battle']['A'])
+        self.assertEqual(confirm['semantic_gate']['status'],'ALGORITHM_CHECK_PASSED')
+        self.assertTrue(confirm['judge']['accepted'])
+        self.assertIsNotNone(confirm['observation'])
+        self.assertEqual(end['command'],'END_ATTACK')
+        prior_retaliation=json.loads((ROOT/'ARTIFACTS/fresh-matchup-2026-12-04/game-0000-retaliation-security-halt.json').read_text())
+        for old,new in zip(prior_retaliation['commands'][:24],record['commands'][:24]):
+            self.assertEqual((old['command'],old['seat'],old['args']),
+                             (new['command'],new['seat'],new['args']))
+            self.assertEqual(old['before']['state'],new['before']['state'])
+            self.assertEqual(old['after']['state'],new['after']['state'])
+        safer=copy.deepcopy(confirm['before'])
+        security=safer['state']['zones']['B']['security']
+        security[0],security[-1]=security[-1],security[0]
+        plan=gate.preflight(safer,{'command':'CONFIRM_ATTACK','seat':'A','args':{}})
+        self.assertFalse(plan['expected_result']['attacker_deleted'])
+        self.assertFalse(plan['expected_result']['security_card_deleted'])
+        self.assertNotIn('retaliation_source',plan['expected_result'])
+        self.assertIn('A:BT25-082#1',plan['expected']['state']['battle']['A'])
         self.assertTrue(replay_game(record, ROOT)['exact_match'])
 
 

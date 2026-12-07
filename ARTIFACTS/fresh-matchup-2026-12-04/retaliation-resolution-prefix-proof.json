@@ -1,0 +1,14 @@
+{
+  "accepted_fact_finding_credit": 0,
+  "current_record": "adf510af768824f106045ec01a2892996b787c1739f7bceceebc0a4fcb03d31c",
+  "exact_replay": true,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "newly_accepted_commands": 2,
+  "next_halt": "RULE_PLAY_CARD_TEXT_UNREVIEWED: BT21-074",
+  "preserved_accepted_commands": 24,
+  "preserved_choice_args_and_physical_states": true,
+  "previous_record": "c75b1eaaca3b65eb7b9f1466ecd62cdb17db0b49b907134ce5fd82c9266ed10c",
+  "schema": "fresh-matchup-prefix-proof-v1",
+  "seed": 3885992243947447115
+}

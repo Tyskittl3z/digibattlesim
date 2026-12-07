@@ -9,6 +9,8 @@ from battlefield_scope import assert_basic_board_scope
 from match_preparation import _rules
 
 PLAIN_SECURITY = frozenset(('EX1-013','ST7-05','BT9-011'))
+_BT25_078_RETALIATION = ('＜Retaliation＞ (When only this Digimon is deleted in battle, '
+                         'delete the Digimon it battled.)')
 ATTACK_FIELDS = frozenset(('attacker','attacker_instance','target','target_instance',
                           'controller','defender','window','counter_used','block_used','checked'))
 
@@ -419,14 +421,26 @@ def _confirm(r,seat,c,root,*,evade_decision=None):
     if evade_decision is not None and evade_decision[2]:
         losses.remove('ATTACKER')
         deletions = []
+    retaliation=[source.key for source in attacker.cards[:-1]
+        if source.card_number=='BT25-078'
+        and r.context.card(seat,source.card_number).effect_text('inherited_text')
+           ==_BT25_078_RETALIATION]
+    if len(retaliation)>1:
+        raise RuntimeHalt('SECURITY_RETALIATION_MULTIPLE_SOURCES_UNREVIEWED')
+    retaliates=bool(retaliation) and 'ATTACKER' in losses
+    if retaliates and ('[On Deletion]' in definition.effect_text('main_text')
+            or 'when deleted' in definition.effect_text('main_text').lower()):
+        raise RuntimeHalt('SECURITY_RETALIATION_DELETION_TRIGGER_UNREVIEWED: '+checked.key)
     assert_combat_consequences_scope(r,deletions, security_owner=other,
         evade_declined=[evade_decision[:2]] if evade_decision is not None and not evade_decision[2] else ())
     s.zones[other]['security'].pop()
     if 'ATTACKER' in losses:_delete(r,seat,a['attacker'])
     s.zones[other]['trash'].append(checked)
     a['checked']=checked.key;a['window']='END'
-    return {'success':True,'checked_card':checked.key,'attacker_deleted':'ATTACKER' in losses,
-            'security_card_deleted':False,'source':evidence}
+    result={'success':True,'checked_card':checked.key,'attacker_deleted':'ATTACKER' in losses,
+            'security_card_deleted':retaliates,'source':evidence}
+    if retaliates:result['retaliation_source']=retaliation[0]
+    return result
 
 
 def confirm_attack(runtime,seat,root):
