@@ -1,5 +1,22 @@
 # Permanent Codex instructions — Digimon Battle Simulator
 
+## Latest proposal-and-judge correction — 2026-12-08
+- The user again rejected advancing the game by adding a card-specific choice
+  generator for each encountered effect. Bots A/B must propose actions from
+  their own current information and the printed card text. A separate judge
+  must assess the proposal against the live state, Bandai wording and rules;
+  Bot C records the resulting physical state. Log rejected proposals as
+  rejected, without changing the game or scoring them as poor plays.
+- The current `pending_choice` path offers bot choices from card-specific
+  handlers. `judge_ledger` audits transactions and source pins, while
+  `semantic_gate` checks coded expectations. This is not an independent
+  card-text referee. Do not describe the BeelStarmon/Shoutmon X7 diagnostic
+  checkpoint as evidence that bots read arbitrary cards or that the judge can
+  adjudicate unrestricted proposals. Do not continue its AD1-006 halt by
+  adding another effect-specific choice handler. Preserve its seed and trace;
+  first build and verify a proposal-first player/referee boundary, or clearly
+  disclose any remaining implementation limit before using its results.
+
 ## Latest interaction-review correction — 2026-11-17
 - The user rejected advance or duplicate catalogs of every possible card
   interaction. Bots choose from the live state and their own hand/card text;

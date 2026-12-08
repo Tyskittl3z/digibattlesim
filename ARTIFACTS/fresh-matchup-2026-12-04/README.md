@@ -1,5 +1,13 @@
 # BeelStarmon versus Shoutmon X7 intake
 
+**Architecture correction (2026-12-08):** This saved game is a diagnostic
+trace of engine-offered choices. Its A/B bots ranked candidates supplied by
+effect-specific code, and its automated judge did not independently interpret
+arbitrary card wording. The accepted action count and exact replay establish
+software consistency for this trace, not the user's requested proposal-first
+bot and referee workflow. The AD1-006 halt remains saved; no further effect
+handler should advance it under the old choice path.
+
 These are the user's exact two submitted lists. No cards or quantities were
 changed. Both pass the engine's structural deck check: 50 main cards and 4
 Digi-Eggs. There are 38 distinct card numbers across the matchup. All 38
