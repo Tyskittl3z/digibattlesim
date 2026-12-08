@@ -23,8 +23,8 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
             player_policy='BOARD_TEXT_HISTORY_STYLED', rules_mode='STRICT')
         self.assertEqual(record['status'], 'HALT')
         self.assertEqual(record['halt_reason'],
-            'RULE_BATTLE_EVOLUTION_EFFECT_UNREVIEWED: B:BT19-051#2')
-        self.assertEqual(len(record['commands']),34)
+            'RULE_BATTLE_EVOLUTION_EFFECT_UNREVIEWED: B:AD1-006#2')
+        self.assertEqual(len(record['commands']),36)
         play, search = record['commands'][14:16]
         self.assertEqual(play['result']['triggered_effects'],['BT19-061.on_play_search'])
         self.assertEqual(play['judge']['accepted'],True)
@@ -120,6 +120,12 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeHalt,'RULE_SATELLAMON_CHOICE_INVALID'):
                 gate.preflight(protect['before'],{'command':'RESOLVE_PENDING','seat':'A',
                     'args':{'pending_id':protect['args']['pending_id'],'choice':bad}})
+        prior_satellamon=json.loads((ROOT/'ARTIFACTS/fresh-matchup-2026-12-04/game-0000-after-satellamon-halt.json').read_text())
+        for old,new in zip(prior_satellamon['commands'][:33],record['commands'][:33]):
+            self.assertEqual((old['command'],old['seat'],old['args']),
+                             (new['command'],new['seat'],new['args']))
+            self.assertEqual(old['before']['state'],new['before']['state'])
+            self.assertEqual(old['after']['state'],new['after']['state'])
         self.assertTrue(replay_game(record, ROOT)['exact_match'])
 
 

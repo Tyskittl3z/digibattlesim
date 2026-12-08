@@ -270,6 +270,9 @@ def pending_choice(runtime, seat, selected, pilot):
     from satellamon_effects import EFFECT as SATELLAMON_EFFECT,choices as satellamon_choices
     if effect==SATELLAMON_EFFECT:
         return pilot.choose(view,satellamon_choices(runtime,seat,selected['source']))
+    from atlurballistamon_effects import EFFECT as ATLUR_EFFECT,choices as atlur_choices
+    if effect==ATLUR_EFFECT:
+        return pilot.choose(view,atlur_choices(runtime,seat,selected['source']))
     from selected_mechanics import selected_pending_choices
     offered = selected_pending_choices(runtime, seat, selected)
     if offered is not None:

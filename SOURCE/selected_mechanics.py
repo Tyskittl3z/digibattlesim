@@ -703,6 +703,8 @@ def build_selected_registry(context, root):
                                        hashlib.sha256(card.effect_text(field).encode()).hexdigest(),evidence,handler))
     from search_effects import search_bindings
     bindings.extend(search_bindings(context,root,rules))
+    from atlurballistamon_effects import bindings as atlurballistamon_bindings
+    bindings.extend(atlurballistamon_bindings(context,root,rules))
     from satellamon_effects import bindings as satellamon_bindings
     bindings.extend(satellamon_bindings(context,root,rules))
     from on_play_effects import on_play_bindings

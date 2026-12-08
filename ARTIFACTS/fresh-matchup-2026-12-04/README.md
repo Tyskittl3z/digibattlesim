@@ -96,6 +96,18 @@ then pauses unchanged at Bot B's proposed BT19-051 battle digivolution. Its
 focused tests, and exact replay passed for the accepted prefix. See
 `satellamon-prefix-proof.json` for the hashes and counts.
 
+Bandai prints BT19-051's shared [On Play] [When Digivolving] effect: choose
+one of your Digimon, give it +3000 DP, and prevent the opponent's effects
+from returning it to hand or deck until the end of the opponent's turn.
+The encountered use was a digivolution; the [On Play] route remains unreviewed.
+The strict judge required a target because Bot B had an eligible Digimon,
+then checked both public, timed grants. The next checkpoint,
+`game-0000-after-atlurballistamon-halt.json`, preserves the previous 33
+accepted choices and physical states, accepts this digivolution and its
+effect, and pauses before Bot B's proposed Shoutmon X7 AD1-006 digivolution
+effect. `atlurballistamon-prefix-proof.json` records the replay and prefix
+comparison. No cohort credit or learning update was awarded.
+
 This diagnostic has zero
 fact-finding and final-evaluation credit; no learning update or cohort game
 has run. The previous Ulforce checkpoint remains separate.

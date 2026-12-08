@@ -32,6 +32,7 @@ def _digivolving_effects(runtime, target, source_stack=None):
     from search_effects import SEARCH_SPECS
     from aero_effects import DIGIVOLVE_EFFECT, RETURN_LINE
     from tamer_play_effects import PLAY_SPECS
+    from atlurballistamon_effects import EFFECT as ATLUR_EFFECT,LINE as ATLUR_LINE
     from selected_mechanics import (ORIENTATION_EFFECT,ORIENTATION_LINE,
         BT12_UNSUSPEND_EFFECT,BT12_UNSUSPEND_LINE)
     from ex13_ulforce_effects import RETURN_EFFECT,RETURN_LINE as ULFORCE_RETURN_LINE
@@ -43,6 +44,8 @@ def _digivolving_effects(runtime, target, source_stack=None):
         effects = (ORIENTATION_EFFECT,RETURN_EFFECT)
     elif target.card_number == 'BT12-029' and lines == (BT12_UNSUSPEND_LINE,):
         effects = (BT12_UNSUSPEND_EFFECT,)
+    elif target.card_number == 'BT19-051' and lines == (ATLUR_LINE,):
+        effects = (ATLUR_EFFECT,)
     elif target.card_number == 'BT20-102' and lines == (BT20_102_DIGIVOLVE_LINE,):
         # CR 2-3-1-2/3: a bare bracketed name is an exact name match;
         # "with [X] in its name" is the distinct substring condition.

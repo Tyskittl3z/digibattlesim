@@ -1,0 +1,14 @@
+{
+  "accepted_fact_finding_credit": 0,
+  "current_record": "588e345db1586d71bb68fc62278d20991253349feb55728bd773a6ad8d2ee446",
+  "exact_replay": true,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "newly_accepted_commands": 2,
+  "next_halt": "RULE_BATTLE_EVOLUTION_EFFECT_UNREVIEWED: B:AD1-006#2",
+  "preserved_accepted_commands": 33,
+  "preserved_choice_args_and_physical_states": true,
+  "previous_record": "54e17ed1e99d50f098a04674d3650faca02966928e829d0df8712b4facb3cc7f",
+  "schema": "fresh-matchup-prefix-proof-v1",
+  "seed": 3885992243947447115
+}
