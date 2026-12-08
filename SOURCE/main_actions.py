@@ -8,6 +8,7 @@ from effect_scheduler import queue_effects
 from match_preparation import _rules
 from search_effects import SEARCH_SPECS
 from on_play_effects import ON_PLAY_SPECS
+from satellamon_effects import EFFECT as SATELLAMON_EFFECT, LINE as SATELLAMON_LINE
 from aero_effects import PLAY_SPECS
 from tamer_play_effects import PLAY_SPECS as TAMER_PLAY_SPECS
 from printed_triggers import trigger_lines
@@ -47,6 +48,8 @@ def _play(runtime,seat,choice,root,*,within_effect=False,source_zone='hand',cost
     if card.kind not in ('Digimon','Tamer'):raise RuntimeHalt('PLAY_CARD_TYPE_INVALID')
     spec=(SEARCH_SPECS.get(card.number) or ON_PLAY_SPECS.get(card.number)
           or PLAY_SPECS.get(card.number) or TAMER_PLAY_SPECS.get(card.number))
+    if card.number=='BT21-074':
+        spec=(SATELLAMON_EFFECT,SATELLAMON_LINE)
     specs=(spec,) if spec is not None else ()
     if card.number=='EX13-023':
         from selected_mechanics import ORIENTATION_EFFECT,ORIENTATION_LINE

@@ -6,7 +6,7 @@ Digi-Eggs. There are 38 distinct card numbers across the matchup. All 38
 numbers and submitted names match Bandai's English card pages, whose bytes and
 SHA-256 hashes are preserved under `RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/`.
 
-Tournament legality and card effect behavior are unreviewed. The context now
+Tournament legality and most card effect behavior remain unreviewed. The context now
 stores BT25-085 and LM-067 with separate printed Digimon and Option information.
 The engine exposes the Option declaration but halts its unreviewed resolution;
 the option effect and optional Arts Digivolve sequence are not implemented yet.
@@ -71,12 +71,30 @@ deleted by losing a battle; Gazimon's inherited Retaliation is the effect that
 deletes the battled Security Digimon after the 6000 DP attacker loses. The
 checked card and BlackGatomon's stack move to trash, and no other deletion
 effect is active in this exact board. The strict judge checks that movement
-and the opposite, non-triggering DP case. The latest checkpoint,
+and the opposite, non-triggering DP case. The previous checkpoint,
 `game-0000-after-retaliation-halt.json`, preserves the previous 24 accepted
 commands, accepts the Security battle and end of attack, then halts Bot A's
 proposed Satellamon BT21-074 play before its unreviewed [On Play] effect.
 `retaliation-resolution-prefix-proof.json` records exact replay and prefix
 comparison. No cohort credit or learning update was awarded.
+
+Bandai's printed BT21-074 text allows its [On Play] effect to place one card
+with the [Appmon] or [Three Musketeers] trait from hand or trash under any of
+your Digimon. The chosen Digimon then resists opponent effects that return it
+to hand or deck or apply De-Digivolve until the end of the opponent's turn.
+The word "By" makes the placement optional; a form named Appmon without the
+printed trait does not qualify. The strict judge checks the source, target,
+physical move, public grant, and expiry. Bot A selected its BT25-085 DUAL
+card as Satellamon's bottom source. The pinned DUAL rules treat a DUAL card
+on the field as a Digimon.
+
+The new checkpoint, `game-0000-after-satellamon-halt.json`, keeps the same
+seed, first player, and previous 26 accepted choices and physical states.
+It accepts seven more commands, including the BT21-074 play and resolution,
+then pauses unchanged at Bot B's proposed BT19-051 battle digivolution. Its
+[When Digivolving] effect remains unreviewed. The strict judge, Bot C audit,
+focused tests, and exact replay passed for the accepted prefix. See
+`satellamon-prefix-proof.json` for the hashes and counts.
 
 This diagnostic has zero
 fact-finding and final-evaluation credit; no learning update or cohort game

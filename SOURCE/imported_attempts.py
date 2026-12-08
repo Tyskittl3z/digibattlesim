@@ -267,6 +267,9 @@ def pending_choice(runtime, seat, selected, pilot):
             return {'selected':chosen}
         remainder = [key for key in exposed['revealed'] if key not in chosen]
         return {'selected': chosen, 'bottom_order': pilot.bottom_order(remainder)}
+    from satellamon_effects import EFFECT as SATELLAMON_EFFECT,choices as satellamon_choices
+    if effect==SATELLAMON_EFFECT:
+        return pilot.choose(view,satellamon_choices(runtime,seat,selected['source']))
     from selected_mechanics import selected_pending_choices
     offered = selected_pending_choices(runtime, seat, selected)
     if offered is not None:

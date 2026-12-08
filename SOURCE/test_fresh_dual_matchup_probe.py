@@ -22,8 +22,9 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
             learning_state=LearningState(), max_commands=60,
             player_policy='BOARD_TEXT_HISTORY_STYLED', rules_mode='STRICT')
         self.assertEqual(record['status'], 'HALT')
-        self.assertEqual(record['halt_reason'],'RULE_PLAY_CARD_TEXT_UNREVIEWED: BT21-074')
-        self.assertEqual(len(record['commands']),27)
+        self.assertEqual(record['halt_reason'],
+            'RULE_BATTLE_EVOLUTION_EFFECT_UNREVIEWED: B:BT19-051#2')
+        self.assertEqual(len(record['commands']),34)
         play, search = record['commands'][14:16]
         self.assertEqual(play['result']['triggered_effects'],['BT19-061.on_play_search'])
         self.assertEqual(play['judge']['accepted'],True)
@@ -95,6 +96,30 @@ class FreshDualMatchupProbeTests(unittest.TestCase):
         self.assertFalse(plan['expected_result']['security_card_deleted'])
         self.assertNotIn('retaliation_source',plan['expected_result'])
         self.assertIn('A:BT25-082#1',plan['expected']['state']['battle']['A'])
+        prior_combat=json.loads((ROOT/'ARTIFACTS/fresh-matchup-2026-12-04/game-0000-after-retaliation-halt.json').read_text())
+        for old,new in zip(prior_combat['commands'][:26],record['commands'][:26]):
+            self.assertEqual((old['command'],old['seat'],old['args']),
+                             (new['command'],new['seat'],new['args']))
+            self.assertEqual(old['before']['state'],new['before']['state'])
+            self.assertEqual(old['after']['state'],new['after']['state'])
+        play_satellamon,protect=record['commands'][26:28]
+        self.assertEqual(play_satellamon['result']['triggered_effects'],
+            ['BT21-074.on_play_place_protect'])
+        self.assertEqual(protect['args']['choice'],
+            ['A:BT25-085#2','A:BT21-074#1'])
+        self.assertEqual(protect['result']['placed'],'A:BT25-085#2')
+        self.assertEqual(protect['result']['grant']['effect']['protections'],
+            ['opponent_return_hand_deck','opponent_de_digivolve'])
+        self.assertTrue(protect['judge']['accepted'])
+        self.assertEqual(protect['semantic_gate']['status'],'ALGORITHM_CHECK_PASSED')
+        self.assertEqual(protect['after']['state']['battle']['A']['A:BT21-074#1']['cards'],
+            ['A:BT25-085#2','A:BT21-074#1'])
+        for bad in (['A:BT25-085#2','B:BT19-061#2'],
+                    ['A:BT21-074#1','A:BT21-074#1'],
+                    ['A:BT25-085#2']):
+            with self.assertRaisesRegex(RuntimeHalt,'RULE_SATELLAMON_CHOICE_INVALID'):
+                gate.preflight(protect['before'],{'command':'RESOLVE_PENDING','seat':'A',
+                    'args':{'pending_id':protect['args']['pending_id'],'choice':bad}})
         self.assertTrue(replay_game(record, ROOT)['exact_match'])
 
 

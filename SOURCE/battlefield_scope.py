@@ -24,7 +24,7 @@ _PLAIN_TOPS = frozenset(('EX1-013', 'ST7-05', 'BT9-011'))
 _SEARCH_TOPS = frozenset(('BT11-023','P-138','EX13-017','EX2-008','EX8-009','BT19-061'))
 _OTHER_TIMINGS_TOPS = frozenset(('BT12-016','BT12-029','BT17-013','BT17-016','BT19-007',
     'BT19-009','BT19-080','BT22-022','EX13-019','EX13-069','EX8-012','EX8-015'))
-_RESOLVED_PLAY_TOPS = frozenset(('BT11-112','BT22-085','BT22-023'))
+_RESOLVED_PLAY_TOPS = frozenset(('BT11-112','BT22-085','BT22-023','BT21-074'))
 _INERT_OPTION_TOPS = frozenset(OPTION_SPECS)
 # Keep explicit schemas: a newly added effect-bearing dataclass field must not
 # silently acquire support merely because the dataclass accepted it.

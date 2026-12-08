@@ -101,9 +101,11 @@ def _self_only(body):
 def preflight_deck_bottom_return(runtime, actor, owner, target_key, *, halt_prefix='RETURN',
                                  replacement_handled=False):
     """Inspect active fields and actual leaving cards without changing state."""
-    from effect_grants import validate_grants
+    from effect_grants import active_protection, validate_grants
     target = runtime.state.battle[owner][target_key]
     target_definition = runtime.context.card(owner, target.cards[-1].card_number)
+    if actor != owner and active_protection(runtime,owner,target_key,'opponent_return_hand_deck'):
+        raise RuntimeHalt(halt_prefix+'_PROTECTED_FROM_OPPONENT_RETURN: '+target_key)
     if not replacement_handled and inherited_return_replacement(runtime, actor, owner, target_key):
         raise RuntimeHalt(halt_prefix + '_REPLACEMENT_CHOICE_REQUIRED: ' + target_key)
     if target.statuses:

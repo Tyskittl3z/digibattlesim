@@ -33,6 +33,13 @@ _BT19_061_SEARCH = ('This card is also treated as [Sparrowmon] for DigiXros.\n'
     'with the [Xros Heart] or [Blue Flare] trait among them to the hand. Trash the rest.\n'
     '[On Deletion] You may place 1 Digimon card with the [Xros Heart] or [Blue Flare] '
     'trait from your hand or trash under any of your Tamers.')
+_BT21_074_ON_PLAY = ("[On Play] [When Digivolving] By placing 1 [Appmon] or "
+    "[Three Musketeers] trait card from your hand or trash as any of your Digimon's "
+    "bottom digivolution card, until your opponent's turn ends, their effects can't "
+    "return that Digimon to hands or decks or affect it with ＜De-Digivolve＞ effects.\n"
+    '[When Digivolving] [When Attacking] [Once Per Turn] By trashing 1 card with '
+    "the [Appmon] or [Three Musketeers] trait from your Digimon's digivolution "
+    'cards, ＜De-Digivolve 1＞ 1 of your opponent\'s Digimon.')
 _EX13_019_ATTACK = ('[When Attacking] [Once Per Turn] You may play 1 Tamer card with '
                     '[Veedramon] in its text from your hand with the cost reduced by 2.')
 _EX13_022_PLAY = ('[On Play] [When Digivolving] [When Attacking] [Once Per Turn] You may '
@@ -641,6 +648,8 @@ def _play_card(context, before, command, source):
         effect_id = 'EX13-017.on_play_search'
     elif definition['card_number'] == 'BT19-061' and text == _BT19_061_SEARCH:
         effect_id = 'BT19-061.on_play_search'
+    elif definition['card_number']=='BT21-074' and text==_BT21_074_ON_PLAY:
+        effect_id='BT21-074.on_play_place_protect'
     elif definition['card_number'] == 'P-138' and text == _P_138_SEARCH:
         effect_id = 'P-138.on_play_search'
     elif (definition['card_number'] == 'BT11-112'
@@ -746,6 +755,8 @@ def _resolve_pending(context, before, command, source):
         return _resolve_promo_search(context, before, command, source, pending)
     if pending['effect_id'] == 'BT19-061.on_play_search':
         return _resolve_bt19_search(context, before, command, source, pending)
+    if pending['effect_id']=='BT21-074.on_play_place_protect':
+        return _resolve_satellamon_on_play(context,before,command,source,pending)
     if pending['effect_id'] == 'EX13-023.return_fewest':
         return _resolve_ulforce_return(context, before, command, source, pending)
     if pending['effect_id'] != 'EX13-017.on_play_search':
@@ -827,6 +838,58 @@ def _resolve_bt19_search(context, before, command, source, pending):
         new['phase']='END_OF_TURN'
     return expected, {'revealed':revealed,'selected':selected,'trashed':trashed,
         'status':'EXPERIMENTAL'}
+
+
+def _resolve_satellamon_on_play(context,before,command,source,pending):
+    state=before['state']
+    seat=command['seat']
+    key=pending['source']
+    source_stack=state['battle'][seat].get(key)
+    card=context.card(seat,'BT21-074')
+    if (len(state['pending'])!=1 or state['attack'] is not None
+            or state['resolving_option'] is not None or seat!=state['active']
+            or pending['seat']!=seat or pending['field']!='main_text'
+            or pending['effect_id']!='BT21-074.on_play_place_protect'
+            or pending['id']!=command['args'].get('pending_id')
+            or pending['usage']!=[] or pending['trigger']!={'kind':'On Play','card':key}
+            or source_stack is None or source_stack['instance_id']!=pending['instance']
+            or source_stack['cards'][-1]!=key or _physical_number(key)!='BT21-074'
+            or card.effect_text('main_text')!=_BT21_074_ON_PLAY):
+        raise RuntimeHalt('RULE_SATELLAMON_PENDING_WINDOW_INVALID')
+    targets=sorted(key for key,stack in state['battle'][seat].items()
+        if context.card(seat,_physical_number(stack['cards'][-1])).kind in ('Digimon','Digimon/Option'))
+    placed=sorted(key for zone in ('hand','trash') for key in state['zones'][seat][zone]
+        if {'Appmon','Three Musketeers'} &
+            set(context.card(seat,_physical_number(key)).to_dict()['traits']))
+    choice=command['args'].get('choice')
+    if choice is not None and (not isinstance(choice,list) or len(choice)!=2
+            or choice[0] not in placed or choice[1] not in targets):
+        raise RuntimeHalt('RULE_SATELLAMON_CHOICE_INVALID')
+    expected=copy.deepcopy(before)
+    new=expected['state']
+    new['pending']=[]
+    if new['memory']<0:new['phase']='END_OF_TURN'
+    if choice is None:
+        return expected, {'placed':None,'target':None,'processing':'DECLINED',
+            'full_match_credit':0}
+    physical,target=choice
+    pool=next(new['zones'][seat][zone] for zone in ('hand','trash')
+        if physical in new['zones'][seat][zone])
+    pool.remove(physical)
+    new['battle'][seat][target]['cards'].insert(0,physical)
+    target_stack=state['battle'][seat][target]
+    grant={'controller':seat,'source':key,'source_instance':source_stack['instance_id'],
+        'source_field':'main_text','source_kind':'Digimon',
+        'source_definition_sha256':card.definition_sha256,
+        'source_text_sha256':hashlib.sha256(card.effect_text('main_text').encode()).hexdigest(),
+        'target':target,'target_owner':seat,'target_instance':target_stack['instance_id'],
+        'effect':{'protections':['opponent_return_hand_deck','opponent_de_digivolve']},
+        'created_turn':state['turn'],
+        'expires':{'turn':state['turn']+1,
+                   'controller':'B' if seat=='A' else 'A','boundary':'turn_end'}}
+    new['battle'][seat][target]['statuses'].setdefault('effect_grants',[]).append(grant)
+    return expected, {'placed':physical,'target':target,'processing':'PLACED_AND_PROTECTED',
+        'grant':grant,'full_match_credit':0}
 
 
 def _resolve_attack_tamer(context, before, command, source, pending):
@@ -2406,6 +2469,11 @@ def _reviewed_attack_statuses(context, state, owner, key, stack):
             expected_effect = {'restrictions': ['cannot_suspend']}
             source_kind = 'Digimon'
             text_ok = _EX13_022_OBSERVER in card.effect_text('main_text').splitlines()
+        elif card.number=='BT21-074' and owner==controller:
+            expected_effect={'protections':['opponent_return_hand_deck',
+                                            'opponent_de_digivolve']}
+            source_kind='Digimon'
+            text_ok=card.effect_text('main_text')==_BT21_074_ON_PLAY
         else:
             raise RuntimeHalt('RULE_ATTACK_STATUS_UNREVIEWED: ' + key)
         if (not isinstance(created, int) or not isinstance(source_instance, str)
