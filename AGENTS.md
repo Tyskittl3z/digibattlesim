@@ -1,5 +1,17 @@
 # Permanent Codex instructions — Digimon Battle Simulator
 
+## Fresh proposal-first restart — 2026-12-09
+- The user asked to restart with the submitted BeelStarmon (A) and Shoutmon
+  X7 (B) lists. The new Game 1 opening is saved at
+  `ARTIFACTS/proposal-first-beel-x7-2026-12-09/game-0001-opening.json`, seed
+  `8295383704865843137`, A first. Preserve it separately from the old
+  diagnostic Game 0000. Its first seven actions passed programmed opening
+  checks and Bot C; Bot A's ToyAgumon EX7-008 play proposal is unreviewed and
+  changed no state. There is no independent card-text referee yet, no learning
+  update, and zero 60-game/final-evaluation credit. Read that artifact's README
+  before continuing. Do not silently process EX7-008 through a card-specific
+  bot choice generator or count this opening as a completed game.
+
 ## Latest proposal-and-judge correction — 2026-12-08
 - The user again rejected advancing the game by adding a card-specific choice
   generator for each encountered effect. Bots A/B must propose actions from
