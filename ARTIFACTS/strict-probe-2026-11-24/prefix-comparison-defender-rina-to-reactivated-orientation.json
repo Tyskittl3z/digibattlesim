@@ -1,0 +1,20 @@
+{
+  "certification": "NONE_DIAGNOSTIC_ONLY",
+  "comparison_sha256": "b61e0d0d124286b3deb8e43027c6126ecc30c7cea2a10b9a50b538656e982f42",
+  "failed_selection_retried_exactly_except_execution_id": true,
+  "new_record_sha256": "64d853fb1612223136abd7d905da11acbf164cc3969b346d1d5841cb7a242727",
+  "note": "Comparison excludes execution_id, which changes with source hashes. Diagnostic only; not formal migration.",
+  "old_record_sha256": "c7e411195019a7dafa0457efc22929d705529530e6e6ca76125fd39e368c7c69",
+  "same_context": true,
+  "same_first": true,
+  "same_seed": true,
+  "schema": "strict-probe-prefix-comparison-v1",
+  "source_changes": {
+    "semantic_gate.py": {
+      "after": "d42547ef04f5ed29c81afe46ff84b9ea34b39674cf0a5b51af3535ea2cb34af1",
+      "before": "7789c40bbb47c40dbb09e0c32214fcaccdf1cf2154d428a270f6524f062a720d"
+    }
+  },
+  "successful_prefix_choices_and_states_match_except_execution_id": true,
+  "successful_prefix_count": 92
+}

@@ -1,0 +1,25 @@
+{
+  "comparison_scope": "Same seed and prior selections and snapshots, plus exact retried action and pre-action state; excludes source-dependent execution_id and resolved-only bookkeeping.",
+  "current_command_count": 185,
+  "current_file": "game-0000-after-rina-bt12-unsuspend.json",
+  "current_halt_reason": "RULE_UNSUSPEND_OBSERVER_UNREVIEWED: B:BT12-029#1",
+  "current_record_sha256": "617e0eb413220536c95859b92fce8a67407bcb642e8450bad8dcc9437da2d8aa",
+  "fact_finding_credit": 0,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "previous_file": "game-0000-after-rina-bt12-paid.json",
+  "previous_record_sha256": "5fb4e8c07a8c49652ad04a2332ef4cd56fb5ea8cd839189191ed01a584ba4c2f",
+  "retried_command_number": 173,
+  "retried_selection": {
+    "args": {
+      "choice": "B:BT12-029#1",
+      "pending_id": "effect-67"
+    },
+    "command": "RESOLVE_PENDING",
+    "seat": "B"
+  },
+  "retried_status": "EXPERIMENTAL_RESOLVED",
+  "schema": "strict-probe-prefix-comparison-v1",
+  "seed": 8204123595783142766,
+  "unchanged_successful_prefix": 172
+}

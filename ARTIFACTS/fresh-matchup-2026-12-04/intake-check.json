@@ -1,0 +1,882 @@
+{
+  "decks": {
+    "A": {
+      "composition_sha256": "20ae3ecd709cfe263f4af722f40a3d5ca12a90b1667d00a9cd04cfe8475d6115",
+      "deck_definition": {
+        "eggs": [
+          {
+            "card_number": "BT25-005",
+            "quantity": 4
+          }
+        ],
+        "label": "BeelStarmon",
+        "main": [
+          {
+            "card_number": "BT21-071",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT21-074",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT24-088",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-078",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-082",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-083",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-085",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-092",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT26-016",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT26-078",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT26-083",
+            "quantity": 1
+          },
+          {
+            "card_number": "EX7-008",
+            "quantity": 3
+          },
+          {
+            "card_number": "EX7-051",
+            "quantity": 3
+          },
+          {
+            "card_number": "EX7-070",
+            "quantity": 1
+          },
+          {
+            "card_number": "EX7-071",
+            "quantity": 3
+          },
+          {
+            "card_number": "EX7-073",
+            "quantity": 2
+          },
+          {
+            "card_number": "LM-032",
+            "quantity": 1
+          },
+          {
+            "card_number": "LM-067",
+            "quantity": 1
+          },
+          {
+            "card_number": "P-180",
+            "quantity": 4
+          }
+        ],
+        "source_id": "user-supplied-2026-12-04-beelstarmon"
+      },
+      "distinct_cards": 20,
+      "egg_count": 4,
+      "file": "ARTIFACTS/fresh-matchup-2026-12-04/beelstarmon.txt",
+      "main_count": 50,
+      "sha256": "87e9bb9e585be72704efc6de2ac91ea70257c9aa1ec18fe5b5872d06f2ba7f5f"
+    },
+    "B": {
+      "composition_sha256": "dffbec04802e1faa89bb84adb173da10f4f641784e8ebcffd6f92f80c896c50d",
+      "deck_definition": {
+        "eggs": [
+          {
+            "card_number": "BT10-003",
+            "quantity": 4
+          }
+        ],
+        "label": "Shoutmon X7",
+        "main": [
+          {
+            "card_number": "AD1-006",
+            "quantity": 3
+          },
+          {
+            "card_number": "AD1-013",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT10-087",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT12-011",
+            "quantity": 2
+          },
+          {
+            "card_number": "BT19-008",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT19-014",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT19-035",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT19-038",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT19-051",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT19-057",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT19-061",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT19-079",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT21-011",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT21-021",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT21-083",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT8-097",
+            "quantity": 2
+          },
+          {
+            "card_number": "P-224",
+            "quantity": 2
+          }
+        ],
+        "source_id": "user-supplied-2026-12-04-shoutmon_x7"
+      },
+      "distinct_cards": 18,
+      "egg_count": 4,
+      "file": "ARTIFACTS/fresh-matchup-2026-12-04/shoutmon_x7.txt",
+      "main_count": 50,
+      "sha256": "c2c4c57af6b3c90a41bf7072f90c705908264dbfb92ff6398262cf0bdecdaca2"
+    }
+  },
+  "engine_blockers": [
+    {
+      "cards": [
+        "BT25-085",
+        "LM-067"
+      ],
+      "code": "DUAL_TYPE_UNSUPPORTED",
+      "detail": "Current CardDefinition accepts one type only; these official cards are Digimon/Option."
+    },
+    {
+      "cards": [
+        "LM-032"
+      ],
+      "code": "OFFICIAL_METADATA_CONFLICT",
+      "detail": "Official HTML type conflicts with the official card image; image says Option."
+    },
+    {
+      "code": "STRICT_MECHANIC_PACK_NOT_REVIEWED",
+      "detail": "No strict judge bindings or MatchContext are completed for this selected pair."
+    }
+  ],
+  "fact_finding_credit": 0,
+  "final_evaluation_credit": 0,
+  "format": "English-version worldwide rules; tournament legality unverified",
+  "metadata_conflicts": [
+    {
+      "card_number": "LM-032",
+      "html_source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-LM-032.html",
+        "locator": "#LM-032",
+        "sha256": "9e62bb0329b16b57681fb62c6ac991a530899ea1d391ea9481ca70c900eb142c",
+        "url": "https://world.digimoncard.com/cards/?card_no=LM-032&search=true"
+      },
+      "image_source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-LM-032.png",
+        "sha256": "582b88c45eafb29e5f515925de87b8204202656c1733e9052a0664076054f826",
+        "url": "https://world.digimoncard.com/images/cardlist/card/LM-032.png?261113"
+      },
+      "issue": "HTML_CARD_TYPE_SAYS_DIGIMON_IMAGE_SAYS_OPTION"
+    }
+  ],
+  "official_card_checks": [
+    {
+      "card_number": "BT24-088",
+      "official_titles": [
+        "Asuna Shiroki"
+      ],
+      "official_type": "Tamer",
+      "quantity": 4,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT24-088.html",
+        "locator": "#BT24-088",
+        "sha256": "5c3ab803705578b85bad6afd399123de7d4d035c8a5e53e00754dee181b65240",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT24-088&search=true"
+      },
+      "submitted_name": "Asuna Shiroki",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT25-092",
+      "official_titles": [
+        "Asuna Shiroki"
+      ],
+      "official_type": "Tamer",
+      "quantity": 4,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-092.html",
+        "locator": "#BT25-092",
+        "sha256": "d7d653bcd0efdfaacc802068bbdbf546197ba766d8468edd25923f012cf8e2fc",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT25-092&search=true"
+      },
+      "submitted_name": "Asuna Shiroki",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT25-085",
+      "official_titles": [
+        "BeelStarmon",
+        "Fly Bullet"
+      ],
+      "official_type": "Digimon/Option",
+      "quantity": 4,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-085.html",
+        "locator": "#BT25-085",
+        "sha256": "fa25e242cf4c4cce0f2680c78a65c38a8f18c78d073809e7513271c53904da51",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT25-085&search=true"
+      },
+      "submitted_name": "BeelStarmon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "EX7-073",
+      "official_titles": [
+        "BeelStarmon (X Antibody)"
+      ],
+      "official_type": "Digimon",
+      "quantity": 2,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-073.html",
+        "locator": "#EX7-073",
+        "sha256": "706e6e75e07613af87de788817785145966e38226219bd0822545c5cc6847ed3",
+        "url": "https://world.digimoncard.com/cards/?card_no=EX7-073&search=true"
+      },
+      "submitted_name": "BeelStarmon (X Antibody)",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "P-180",
+      "official_titles": [
+        "Bind Red Trigger"
+      ],
+      "official_type": "Option",
+      "quantity": 4,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-P-180.html",
+        "locator": "#P-180",
+        "sha256": "e736d982dbf79d2156d2432732fbbc4cb0112dac4693a63a4cfff28e1ad83a45",
+        "url": "https://world.digimoncard.com/cards/?card_no=P-180&search=true"
+      },
+      "submitted_name": "Bind Red Trigger",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT25-082",
+      "official_titles": [
+        "BlackGatomon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 4,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-082.html",
+        "locator": "#BT25-082",
+        "sha256": "0123b37b79a7a2dfb610cfbc9427c84e219cde80af89687839e142f93162a6f7",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT25-082&search=true"
+      },
+      "submitted_name": "BlackGatomon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT26-078",
+      "official_titles": [
+        "Cherubimon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 1,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT26-078.html",
+        "locator": "#BT26-078",
+        "sha256": "7e5fecb721e97d0a9c72d02a1594c669ee411bf0f63f1644b882e6c06235407f",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT26-078&search=true"
+      },
+      "submitted_name": "Cherubimon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT26-016",
+      "official_titles": [
+        "Chronomon: Holy Mode"
+      ],
+      "official_type": "Digimon",
+      "quantity": 1,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT26-016.html",
+        "locator": "#BT26-016",
+        "sha256": "76040198ff7c05346b5e9eae55d9e17e9e613dc9103828fbdb37bc3ddac31b76",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT26-016&search=true"
+      },
+      "submitted_name": "Chronomon: Holy Mode",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "EX7-070",
+      "official_titles": [
+        "Der Blitz"
+      ],
+      "official_type": "Option",
+      "quantity": 1,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-070.html",
+        "locator": "#EX7-070",
+        "sha256": "2a1ff5e734da961219f28a21b8eca0154512aac9bd1fcc7eaf826d6bfcbc3660",
+        "url": "https://world.digimoncard.com/cards/?card_no=EX7-070&search=true"
+      },
+      "submitted_name": "Der Blitz",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT25-078",
+      "official_titles": [
+        "Gazimon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 4,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-078.html",
+        "locator": "#BT25-078",
+        "sha256": "a94ff674c843ac88a6b09a9045ab26839de18d08306329652969daf3a05c2722",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT25-078&search=true"
+      },
+      "submitted_name": "Gazimon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "LM-067",
+      "official_titles": [
+        "Gundramon",
+        "Gewalt Schwärmer"
+      ],
+      "official_type": "Digimon/Option",
+      "quantity": 1,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-LM-067.html",
+        "locator": "#LM-067",
+        "sha256": "3178430636f5edc8686b3c5c73177040daf16aca15b031db80964865428d9258",
+        "url": "https://world.digimoncard.com/cards/?card_no=LM-067&search=true"
+      },
+      "submitted_name": "Gundramon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "EX7-071",
+      "official_titles": [
+        "Hurricane Screw Shot"
+      ],
+      "official_type": "Option",
+      "quantity": 3,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-071.html",
+        "locator": "#EX7-071",
+        "sha256": "01c08ced1e6b197412899a78025e403dad14f8dbe20d314ff72620eac7bb93b6",
+        "url": "https://world.digimoncard.com/cards/?card_no=EX7-071&search=true"
+      },
+      "submitted_name": "Hurricane Screw Shot",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT26-083",
+      "official_titles": [
+        "Junomon: Hysteric Mode"
+      ],
+      "official_type": "Digimon",
+      "quantity": 1,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT26-083.html",
+        "locator": "#BT26-083",
+        "sha256": "88bca313f48a676495d159b053a22db5d5c6f99cbcd1671535694b3958437e62",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT26-083&search=true"
+      },
+      "submitted_name": "Junomon: Hysteric Mode",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT25-083",
+      "official_titles": [
+        "LadyDevimon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 4,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-083.html",
+        "locator": "#BT25-083",
+        "sha256": "67ba73d1566d13782897b0ebf82aa6c14e4f6478f076a3f22602f27a4d2a349b",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT25-083&search=true"
+      },
+      "submitted_name": "LadyDevimon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT25-005",
+      "official_titles": [
+        "Pagumon"
+      ],
+      "official_type": "Digi-Egg",
+      "quantity": 4,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-005.html",
+        "locator": "#BT25-005",
+        "sha256": "a54f9183748f8f977bc99f8bdac9a09597df8f823419c7a8b40a904f9dd807fa",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT25-005&search=true"
+      },
+      "submitted_name": "Pagumon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "LM-032",
+      "official_titles": [
+        "Purple Scramble"
+      ],
+      "official_type": "Digimon",
+      "quantity": 1,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-LM-032.html",
+        "locator": "#LM-032",
+        "sha256": "9e62bb0329b16b57681fb62c6ac991a530899ea1d391ea9481ca70c900eb142c",
+        "url": "https://world.digimoncard.com/cards/?card_no=LM-032&search=true"
+      },
+      "submitted_name": "Purple Scramble",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT21-074",
+      "official_titles": [
+        "Satellamon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 1,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-074.html",
+        "locator": "#BT21-074",
+        "sha256": "cfd78c344bacab72de5e7cccf0436a100a6d439355478f4b6dc73185b20652c0",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT21-074&search=true"
+      },
+      "submitted_name": "Satellamon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT21-071",
+      "official_titles": [
+        "Scopemon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 4,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-071.html",
+        "locator": "#BT21-071",
+        "sha256": "31662588b75b5baf646cbea33c767846920197c0903e212995cbcd561d5c2267",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT21-071&search=true"
+      },
+      "submitted_name": "Scopemon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "EX7-051",
+      "official_titles": [
+        "Sparrowmon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 3,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-051.html",
+        "locator": "#EX7-051",
+        "sha256": "04e5ef952b33c559e3f9055a0b52bcfa549ff63c92ca3390c33b4dc911507b2c",
+        "url": "https://world.digimoncard.com/cards/?card_no=EX7-051&search=true"
+      },
+      "submitted_name": "Sparrowmon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "EX7-008",
+      "official_titles": [
+        "ToyAgumon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 3,
+      "seat": "A",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-008.html",
+        "locator": "#EX7-008",
+        "sha256": "1a0181bc0964e3897e8bc5c3c8be8a87fe77bc191e7d2725a5d1a3c91dc7e629",
+        "url": "https://world.digimoncard.com/cards/?card_no=EX7-008&search=true"
+      },
+      "submitted_name": "ToyAgumon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT19-051",
+      "official_titles": [
+        "AtlurBallistamon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 3,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-051.html",
+        "locator": "#BT19-051",
+        "sha256": "c2ebf85fffc5cc2a287df735dc97a4b508e21d21d5940aa033196239bafd9367",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT19-051&search=true"
+      },
+      "submitted_name": "AtlurBallistamon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT8-097",
+      "official_titles": [
+        "Crimson Blaze"
+      ],
+      "official_type": "Option",
+      "quantity": 2,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT8-097.html",
+        "locator": "#BT8-097",
+        "sha256": "b299ee10fca950064f4ef3d05cab04b101c985b4038dc9cf5528bb46c4e08b9c",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT8-097&search=true"
+      },
+      "submitted_name": "Crimson Blaze",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT19-038",
+      "official_titles": [
+        "JaegerDorulumon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 3,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-038.html",
+        "locator": "#BT19-038",
+        "sha256": "69b92bd82c1765bf78a441e457342841fd1a3076969528a535f8d4061000622b",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT19-038&search=true"
+      },
+      "submitted_name": "JaegerDorulumon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "P-224",
+      "official_titles": [
+        "Kotone Amano"
+      ],
+      "official_type": "Tamer",
+      "quantity": 2,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-P-224.html",
+        "locator": "#P-224",
+        "sha256": "d164e29e7fbd2315542af38b37e05b5a9010eab741b99e6d0e6aeb3149759242",
+        "url": "https://world.digimoncard.com/cards/?card_no=P-224&search=true"
+      },
+      "submitted_name": "Kotone Amano",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT21-021",
+      "official_titles": [
+        "OmniShoutmon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 4,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-021.html",
+        "locator": "#BT21-021",
+        "sha256": "61d4900c3a9b6139b1b4ac0b417004b1ad633ae40ab52e5867b5e2d4e58a62f4",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT21-021&search=true"
+      },
+      "submitted_name": "OmniShoutmon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT10-003",
+      "official_titles": [
+        "Pickmons"
+      ],
+      "official_type": "Digi-Egg",
+      "quantity": 4,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT10-003.html",
+        "locator": "#BT10-003",
+        "sha256": "bf4b2922b042485403ab9f47970da7465751e2a48b91791148839ff57e35f629",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT10-003&search=true"
+      },
+      "submitted_name": "Pickmons",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT19-061",
+      "official_titles": [
+        "RaptorSparrowmon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 3,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-061.html",
+        "locator": "#BT19-061",
+        "sha256": "86c7aa134833aaa059a8a6b92cee1d43b8301a57cbccb0dac5364ade196a2915",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT19-061&search=true"
+      },
+      "submitted_name": "RaptorSparrowmon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT19-035",
+      "official_titles": [
+        "ShootingStarmon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 3,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-035.html",
+        "locator": "#BT19-035",
+        "sha256": "0f4bbb7733cd02ab9f06e37774da0303398f2c609292a81a1fb79aa23c8c0b3b",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT19-035&search=true"
+      },
+      "submitted_name": "ShootingStarmon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT21-011",
+      "official_titles": [
+        "Shoutmon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 1,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-011.html",
+        "locator": "#BT21-011",
+        "sha256": "2d3777f246d554e335f67b6b7b93177b43bd9f846cfdfdc66429ccabf43d27d5",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT21-011&search=true"
+      },
+      "submitted_name": "Shoutmon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT19-008",
+      "official_titles": [
+        "Shoutmon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 4,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-008.html",
+        "locator": "#BT19-008",
+        "sha256": "a1546558a72a2540628dae45cf22db651a9058a06b33fdf90bf5bd6533d3f78a",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT19-008&search=true"
+      },
+      "submitted_name": "Shoutmon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT12-011",
+      "official_titles": [
+        "Shoutmon (King Version)"
+      ],
+      "official_type": "Digimon",
+      "quantity": 2,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT12-011.html",
+        "locator": "#BT12-011",
+        "sha256": "a41623f6c336c4fbc691096cb4fba404c3b13ff2a29e60dde09be8128ae2c79b",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT12-011&search=true"
+      },
+      "submitted_name": "Shoutmon (King Version)",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT19-014",
+      "official_titles": [
+        "Shoutmon EX6"
+      ],
+      "official_type": "Digimon",
+      "quantity": 4,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-014.html",
+        "locator": "#BT19-014",
+        "sha256": "489e9380a9f0ebd4707979e928bed2699ff07856c0446b379b5dc608e2f568bd",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT19-014&search=true"
+      },
+      "submitted_name": "Shoutmon EX6",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "AD1-006",
+      "official_titles": [
+        "Shoutmon X7"
+      ],
+      "official_type": "Digimon",
+      "quantity": 3,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-AD1-006.html",
+        "locator": "#AD1-006",
+        "sha256": "5c881fe4e7436026a676e473e8fb87ee47363a4e04cc542e793b020e44780c54",
+        "url": "https://world.digimoncard.com/cards/?card_no=AD1-006&search=true"
+      },
+      "submitted_name": "Shoutmon X7",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT19-057",
+      "official_titles": [
+        "Sparrowmon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 4,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-057.html",
+        "locator": "#BT19-057",
+        "sha256": "7e773e31ed6207997e5a46f112f788981b4c82be07a268ee5c6b782c02f6a1bc",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT19-057&search=true"
+      },
+      "submitted_name": "Sparrowmon",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT10-087",
+      "official_titles": [
+        "Taiki Kudo"
+      ],
+      "official_type": "Tamer",
+      "quantity": 4,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT10-087.html",
+        "locator": "#BT10-087",
+        "sha256": "008315f52178ed1a326609163e2f4db35d84629415688b89c49f78f4597cddaa",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT10-087&search=true"
+      },
+      "submitted_name": "Taiki Kudo",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT21-083",
+      "official_titles": [
+        "Taiki Kudo"
+      ],
+      "official_type": "Tamer",
+      "quantity": 4,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-083.html",
+        "locator": "#BT21-083",
+        "sha256": "06f424edfca46658cbb15351dce057c0e4d2d40e09965086758cc2ef8d5707fc",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT21-083&search=true"
+      },
+      "submitted_name": "Taiki Kudo",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "BT19-079",
+      "official_titles": [
+        "Taiki Kudo"
+      ],
+      "official_type": "Tamer",
+      "quantity": 1,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-079.html",
+        "locator": "#BT19-079",
+        "sha256": "7004003a10816d7504f5dea83d5b77ee41dffd09aa9f6acf6739161f9ccd9ada",
+        "url": "https://world.digimoncard.com/cards/?card_no=BT19-079&search=true"
+      },
+      "submitted_name": "Taiki Kudo",
+      "submitted_name_matches": true
+    },
+    {
+      "card_number": "AD1-013",
+      "official_titles": [
+        "ZeigGreymon"
+      ],
+      "official_type": "Digimon",
+      "quantity": 3,
+      "seat": "B",
+      "source": {
+        "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-AD1-013.html",
+        "locator": "#AD1-013",
+        "sha256": "e8b6c537a1d2d5daf3b0eb3d4e321139364245a6dd8de0d629a752da9e934a5e",
+        "url": "https://world.digimoncard.com/cards/?card_no=AD1-013&search=true"
+      },
+      "submitted_name": "ZeigGreymon",
+      "submitted_name_matches": true
+    }
+  ],
+  "result": "STRUCTURAL_INPUT_VALID_GAMEPLAY_BLOCKED",
+  "retrieved_at_utc": "2026-12-04T22:13:06.404695+00:00",
+  "schema": "fresh-matchup-source-intake-v1"
+}

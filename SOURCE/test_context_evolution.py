@@ -1,10 +1,56 @@
 import unittest
-from context_evolution import printed_evolution_options, UnsupportedEvolutionCondition
+from pathlib import Path
+from context_evolution import printed_evolution_options, UnsupportedEvolutionCondition, _normal, _special
 from match_context import CardDefinition, MatchContext
+from matchup_readiness import load_context_file
+from semantic_gate import _normal_cost
 from test_selected_mechanics import selected_context
 
 
 class EvolutionTests(unittest.TestCase):
+    def test_printed_multicolor_appmon_rank_route_requires_both(self):
+        context=load_context_file(Path(__file__).resolve().parents[1] /
+            'ARTIFACTS/fresh-matchup-2026-12-04/context.json')
+        routes=printed_evolution_options(context,'A','BT25-082','BT21-074')
+        self.assertEqual([(r.cost,r.printed_condition) for r in routes],[
+            (3,'[Digivolve] Lv.4 w/[Three Musketeers] in text: Cost 3'),
+            (4,'Purple Black 4 from Lv.4')])
+        base={'form':'Sup./Appmon','colors':['Purple','Black'],'level':4}
+        self.assertEqual(_normal('Multicolor 4 from Sup.',base),4)
+        self.assertEqual(_normal_cost('Multicolor 4 from Sup.',base),4)
+        self.assertIsNone(_normal('Multicolor 4 from Sup.',{**base,'colors':['Purple']}))
+        self.assertIsNone(_normal_cost('Multicolor 4 from Sup.',{**base,'colors':['Purple']}))
+        self.assertIsNone(_normal('Multicolor 4 from Sup.',{**base,'form':'Champion'}))
+        self.assertIsNone(_normal_cost('Multicolor 4 from Sup.',{**base,'form':'Champion'}))
+
+    def test_printed_in_text_route_reads_egg_inherited_text(self):
+        context = load_context_file(Path(__file__).resolve().parents[1] /
+            'ARTIFACTS/fresh-matchup-2026-12-04/context.json')
+        routes = printed_evolution_options(context, 'A', 'BT25-005', 'EX7-051')
+        self.assertEqual([(route.cost, route.basis) for route in routes],
+                         [(0, 'PRINTED_SPECIAL')])
+        raw = context.card('A', 'EX7-051').to_dict()
+        condition = raw['special_conditions']['[Special Digivolution Condition]']
+        self.assertIsNone(_special(condition, context.card('B', 'BT10-003').to_dict()))
+
+    def test_printed_or_condition_accepts_text_or_trait_without_guessing(self):
+        context = load_context_file(Path(__file__).resolve().parents[1] /
+            'ARTIFACTS/fresh-matchup-2026-12-04/context.json')
+        routes = printed_evolution_options(context, 'A', 'BT25-005', 'BT25-078')
+        self.assertEqual([(route.cost, route.basis) for route in routes],
+                         [(0, 'PRINTED_SPECIAL')])
+        condition = context.card('A', 'BT25-078').to_dict()[
+            'special_conditions']['[Special Digivolution Condition]']
+        self.assertIsNone(_special(condition, context.card('B', 'BT10-003').to_dict()))
+
+    def test_printed_cost_first_save_icon_route_checks_level_and_text(self):
+        context = load_context_file(Path(__file__).resolve().parents[1] /
+            'ARTIFACTS/fresh-matchup-2026-12-04/context.json')
+        routes = printed_evolution_options(context, 'B', 'BT21-011', 'BT12-011')
+        self.assertIn((2, 'PRINTED_SPECIAL'),
+                      [(route.cost, route.basis) for route in routes])
+        self.assertEqual(printed_evolution_options(context, 'B', 'BT10-003', 'BT12-011'), ())
+
     def test_uses_official_printed_cost_instead_of_third_party_cost(self):
         c = selected_context()
         routes = printed_evolution_options(c, 'B', 'EX2-001', 'BT19-007')

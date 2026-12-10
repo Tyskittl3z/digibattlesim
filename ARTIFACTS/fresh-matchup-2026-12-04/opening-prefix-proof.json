@@ -1,0 +1,14 @@
+{
+  "exact_replay": true,
+  "fact_finding_credit": 0,
+  "final_evaluation_credit": 0,
+  "new_halt_reason": "PRINTED_BREEDING_EVOLUTION_ROUTE_UNSUPPORTED: source=A:BT25-005#1 target=A:EX7-051#2 Unsupported printed predicate: Lv.2 w/[Three Musketeers] in text",
+  "new_record_sha256": "749993e692b64034b50be8a86dfe5baeeeaad5f15d86f106a0ac1fccd5a8dadf",
+  "new_status": "HALT",
+  "old_record_sha256": "e2db29e9175f48daed7914511a5708db8c670564fc786d79b5ed2d309a99a0ee",
+  "old_status": "DIAGNOSTIC_SOFTWARE_ERROR",
+  "same_first": true,
+  "same_seed": true,
+  "schema": "fresh-matchup-probe-repair-v1",
+  "unchanged_successful_prefix": 7
+}

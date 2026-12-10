@@ -1,0 +1,1436 @@
+{
+  "context": {
+    "cards": {
+      "AD1-006": {
+        "attribute": "Data",
+        "card_number": "AD1-006",
+        "colors": [
+          "Red",
+          "Blue",
+          "Black"
+        ],
+        "dp": 13000,
+        "form": "Mega",
+        "inherited_text": "",
+        "level": 6,
+        "main_text": "[On Play] [When Digivolving] [When Attacking] [Once Per Turn] You may return 1 of your opponent's Digimon with as much or less DP as this Digimon to the bottom of the deck. Then, this Digimon may unsuspend.\n[All Turns] When this Digimon would leave the battle area other than by DigiXros, from this Digimon's digivolution cards, you may place up to 4 [Xros Heart] or [Blue Flare] trait Digimon cards under 1 of your Tamers and play 1 such card without paying the cost.",
+        "name": "Shoutmon X7",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Red Black Blue 5 from Lv.5"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-AD1-006.html",
+          "locator": "#AD1-006",
+          "sha256": "5c881fe4e7436026a676e473e8fb87ee47363a4e04cc542e793b020e44780c54",
+          "url": "https://world.digimoncard.com/cards/?card_no=AD1-006&search=true"
+        },
+        "play_cost": 13,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.6 w/[Xros Heart]/[Blue Flare] trait: Cost 2",
+          "[Special Play Condition]": "DigiXros -2: [OmniShoutmon]×[ZeigGreymon]×[Ballistamon]×[Dorulumon]×[Starmons]×[Sparrowmon]"
+        },
+        "traits": [
+          "Composite",
+          "Xros Heart",
+          "Blue Flare"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "AD1-013": {
+        "attribute": "Virus",
+        "card_number": "AD1-013",
+        "colors": [
+          "Blue",
+          "Black"
+        ],
+        "dp": 11000,
+        "form": "Mega",
+        "inherited_text": "[All Turns] For each color in this [Blue Flare] or [Xros Heart] trait Digimon's digivolution cards, it gets +1000 DP.",
+        "level": 6,
+        "main_text": "＜Reboot＞ ＜Blocker＞\n[On Play] [When Digivolving] Delete 1 of your opponent's Digimon with the fewest digivolution cards.\n[All Turns] When this Digimon would leave the battle area other than by DigiXros, you may play 1 level 5 or lower [Blue Flare] or [Xros Heart] trait Digimon card from its digivolution cards without paying the cost.\n(Rule) Trait: Has [Xros Heart].",
+        "name": "ZeigGreymon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Blue Black 3 from Lv.5"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-AD1-013.html",
+          "locator": "#AD1-013",
+          "sha256": "e8b6c537a1d2d5daf3b0eb3d4e321139364245a6dd8de0d629a752da9e934a5e",
+          "url": "https://world.digimoncard.com/cards/?card_no=AD1-013&search=true"
+        },
+        "play_cost": 11,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.5 w/[Blue Flare]/[Xros Heart] trait: Cost 3"
+        },
+        "traits": [
+          "Cyborg",
+          "Blue Flare"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT10-003": {
+        "attribute": null,
+        "card_number": "BT10-003",
+        "colors": [
+          "Yellow"
+        ],
+        "dp": null,
+        "form": "In-Training",
+        "inherited_text": "[When Attacking] If this Digimon has [Xros Heart] in its traits, ＜Draw 1＞. (Draw 1 card from your deck.)",
+        "level": 2,
+        "main_text": "",
+        "name": "Pickmons",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT10-003.html",
+          "locator": "#BT10-003",
+          "sha256": "bf4b2922b042485403ab9f47970da7465751e2a48b91791148839ff57e35f629",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT10-003&search=true"
+        },
+        "play_cost": null,
+        "security_text": "",
+        "special_conditions": {},
+        "traits": [
+          "Minor",
+          "Xros Heart"
+        ],
+        "type": "Digi-Egg",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT10-087": {
+        "attribute": null,
+        "card_number": "BT10-087",
+        "colors": [
+          "Red"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "[On Play] Reveal the top 4 cards of your deck. Add 1 card with [Xros Heart] in its traits among them to your hand, and place 1 Digimon card with [Xros Heart] in its traits among them under this Tamer. Place the rest at the bottom of your deck in any order.\n[Your Turn] When you would play 1 Digimon with DigiXros requirements, by suspending this Tamer, you may place cards from under your Tamers as digivolution cards for a DigiXros.",
+        "name": "Taiki Kudo",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT10-087.html",
+          "locator": "#BT10-087",
+          "sha256": "008315f52178ed1a326609163e2f4db35d84629415688b89c49f78f4597cddaa",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT10-087&search=true"
+        },
+        "play_cost": 3,
+        "security_text": "[Security] Play this card without paying its memory cost.",
+        "special_conditions": {},
+        "traits": [
+          "General",
+          "Xros Heart"
+        ],
+        "type": "Tamer",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT12-011": {
+        "attribute": "Data",
+        "card_number": "BT12-011",
+        "colors": [
+          "Red"
+        ],
+        "dp": 4000,
+        "form": "Champion",
+        "inherited_text": "[When Attacking][Once Per Turn] If this Digimon has ＜Save＞ in its text, delete 1 of your opponent's Digimon with 4000 DP or less.",
+        "level": 4,
+        "main_text": "[On Play][When Digivolving] You may play 1 [Taiki Kudo], [Yuu Amano], or [Tagiru Akashi] from your hand without paying the cost.\n[On Deletion] ＜Save＞. Then, place 1 Digimon card with ＜Save＞ in its text from your trash under 1 of your Tamers.",
+        "name": "Shoutmon (King Version)",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Red 2 from Lv.3"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT12-011.html",
+          "locator": "#BT12-011",
+          "sha256": "a41623f6c336c4fbc691096cb4fba404c3b13ff2a29e60dde09be8128ae2c79b",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT12-011&search=true"
+        },
+        "play_cost": 5,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] 2 from Lv.3 w/＜Save＞ in text",
+          "[Special Play Condition]": "DigiXros -2: 1 Digimon card w/＜Save＞ in text"
+        },
+        "traits": [
+          "Mini Dragon",
+          "Xros Heart"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT19-008": {
+        "attribute": "Data",
+        "card_number": "BT19-008",
+        "colors": [
+          "Red",
+          "Yellow"
+        ],
+        "dp": 1000,
+        "form": "Rookie",
+        "inherited_text": "[Your Turn] This Digimon with the [Xros Heart] trait gains ＜Rush＞.",
+        "level": 3,
+        "main_text": "[On Play] This Digimon may digivolve into [OmniShoutmon] under your Tamers without paying the cost.\n[On Deletion] Reveal the top 3 cards of your deck. Play 1 Tamer card with the [Xros Heart] trait among them without paying the cost. Return the rest to the bottom of the deck. Then, ＜Save＞.",
+        "name": "Shoutmon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Red Yellow 1 from Lv.2"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-008.html",
+          "locator": "#BT19-008",
+          "sha256": "a1546558a72a2540628dae45cf22db651a9058a06b33fdf90bf5bd6533d3f78a",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT19-008&search=true"
+        },
+        "play_cost": 4,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.2 w/[Xros Heart] trait: Cost 0"
+        },
+        "traits": [
+          "Mini Dragon",
+          "Xros Heart"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT19-014": {
+        "attribute": "Data",
+        "card_number": "BT19-014",
+        "colors": [
+          "Red",
+          "Yellow",
+          "Black"
+        ],
+        "dp": 12000,
+        "form": "Mega",
+        "inherited_text": "",
+        "level": 6,
+        "main_text": "＜Alliance＞ ＜Reboot＞ ＜Material Save 4＞\n[On Play] For each color in this Digimon's digivolution cards, all of your opponent's Digimon get -1000 DP for the turn. Then, you may play 1 [ShootingStarmon] from under your Tamers without paying the cost.\n[When Attacking] Delete 1 of your opponent's Digimon with as much or less DP as this Digimon.",
+        "name": "Shoutmon EX6",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-014.html",
+          "locator": "#BT19-014",
+          "sha256": "489e9380a9f0ebd4707979e928bed2699ff07856c0446b379b5dc608e2f568bd",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT19-014&search=true"
+        },
+        "play_cost": 11,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Play Condition]": "DigiXros -2: [OmniShoutmon]×[ZeigGreymon]×\n[AtlurBallistamon]×[JaegerDorulumon]×\n[RaptorSparrowmon]"
+        },
+        "traits": [
+          "Composite",
+          "Xros Heart",
+          "Blue Flare"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT19-035": {
+        "attribute": "Data",
+        "card_number": "BT19-035",
+        "colors": [
+          "Red",
+          "Yellow"
+        ],
+        "dp": 5000,
+        "form": "Champion",
+        "inherited_text": "[When Attacking] [Once Per Turn] If this Digimon has the [Xros Heart] trait, 1 of your opponent's Digimon gets -2000 DP for the turn.",
+        "level": 4,
+        "main_text": "This card is also treated as [Starmons] for DigiXros.\n[All Turns] [Once Per Turn] When any of your [Xros Heart] trait Digimon are played, until the end of your opponent's turn, give 1 of their Digimon ＜Security A. -1＞ and it gets -3000 DP.\n[On Deletion] You may place 1 Digimon card with the [Xros Heart] or [Blue Flare] trait from your hand or trash under any of your Tamers.",
+        "name": "ShootingStarmon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Yellow Red 3 from Lv.3"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-035.html",
+          "locator": "#BT19-035",
+          "sha256": "0f4bbb7733cd02ab9f06e37774da0303398f2c609292a81a1fb79aa23c8c0b3b",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT19-035&search=true"
+        },
+        "play_cost": 5,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.3 w/[Xros Heart] trait: Cost 2"
+        },
+        "traits": [
+          "Super Major",
+          "Xros Heart"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT19-038": {
+        "attribute": "Virus",
+        "card_number": "BT19-038",
+        "colors": [
+          "Yellow",
+          "Green"
+        ],
+        "dp": 7000,
+        "form": "Ultimate",
+        "inherited_text": "[Your Turn] This Digimon with the [Xros Heart] trait gains ＜Piercing＞.",
+        "level": 5,
+        "main_text": "This card is also treated as [Dorulumon] for DigiXros.\n[On Play] [When Digivolving] Suspend 1 of your opponent's Digimon. Then, until the end of their turn, 1 of their Digimon can't activate [When Digivolving] effects or unsuspend.\n[On Deletion] You may place 1 Digimon card with the [Xros Heart] or [Blue Flare] trait from your hand or trash under any of your Tamers.",
+        "name": "JaegerDorulumon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Yellow Green 4 from Lv.4"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-038.html",
+          "locator": "#BT19-038",
+          "sha256": "69b92bd82c1765bf78a441e457342841fd1a3076969528a535f8d4061000622b",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT19-038&search=true"
+        },
+        "play_cost": 7,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.4 w/[Xros Heart] trait: Cost 3"
+        },
+        "traits": [
+          "Beastkin",
+          "Xros Heart"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT19-051": {
+        "attribute": "Vaccine",
+        "card_number": "BT19-051",
+        "colors": [
+          "Green",
+          "Black"
+        ],
+        "dp": 7000,
+        "form": "Ultimate",
+        "inherited_text": "[Opponent's Turn] This Digimon with the [Xros Heart] trait gains ＜Blocker＞.",
+        "level": 5,
+        "main_text": "This card is also treated as [Ballistamon] for DigiXros.\n[On Play] [When Digivolving] Until the end of your opponent's turn, 1 of your Digimon can't be returned to hands or decks by your opponent's effects and gets +3000 DP.\n[On Deletion] You may place 1 Digimon card with the [Xros Heart] or [Blue Flare] trait from your hand or trash under any of your Tamers.",
+        "name": "AtlurBallistamon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Green Black 4 from Lv.4"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-051.html",
+          "locator": "#BT19-051",
+          "sha256": "c2ebf85fffc5cc2a287df735dc97a4b508e21d21d5940aa033196239bafd9367",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT19-051&search=true"
+        },
+        "play_cost": 7,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.4 w/[Xros Heart] trait: Cost 3"
+        },
+        "traits": [
+          "Machine",
+          "Xros Heart"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT19-057": {
+        "attribute": "Data",
+        "card_number": "BT19-057",
+        "colors": [
+          "Black",
+          "Purple"
+        ],
+        "dp": 2000,
+        "form": "Rookie",
+        "inherited_text": "[Your Turn] This Digimon with the [Xros Heart] trait gains ＜Collision＞.",
+        "level": 3,
+        "main_text": "[When Attacking] This Digimon may digivolve into [RaptorSparrowmon] under your Tamers without paying the cost.\n[On Deletion] ＜Save＞",
+        "name": "Sparrowmon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Black Purple 1 from Lv.2"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-057.html",
+          "locator": "#BT19-057",
+          "sha256": "7e773e31ed6207997e5a46f112f788981b4c82be07a268ee5c6b782c02f6a1bc",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT19-057&search=true"
+        },
+        "play_cost": 4,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.2 w/[Twilight]/[Xros Heart] trait: Cost 0"
+        },
+        "traits": [
+          "Avian",
+          "Twilight",
+          "Xros Heart"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT19-061": {
+        "attribute": "Data",
+        "card_number": "BT19-061",
+        "colors": [
+          "Black",
+          "Purple"
+        ],
+        "dp": 5000,
+        "form": "Champion",
+        "inherited_text": "[Your Turn] This Digimon with the [Xros Heart] trait gains ＜Collision＞.",
+        "level": 4,
+        "main_text": "This card is also treated as [Sparrowmon] for DigiXros.\n[On Play] [When Digivolving] Reveal the top 3 cards of your deck. Add 1 card with the [Xros Heart] or [Blue Flare] trait among them to the hand. Trash the rest.\n[On Deletion] You may place 1 Digimon card with the [Xros Heart] or [Blue Flare] trait from your hand or trash under any of your Tamers.",
+        "name": "RaptorSparrowmon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Black Purple 3 from Lv.3"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-061.html",
+          "locator": "#BT19-061",
+          "sha256": "86c7aa134833aaa059a8a6b92cee1d43b8301a57cbccb0dac5364ade196a2915",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT19-061&search=true"
+        },
+        "play_cost": 5,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.3 w/[Xros Heart] trait: Cost 2"
+        },
+        "traits": [
+          "Cyborg",
+          "Xros Heart"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT19-079": {
+        "attribute": null,
+        "card_number": "BT19-079",
+        "colors": [
+          "Red"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "[Start of Your Turn] If you have 2 or less memory, set it to 3.\n[All Turns] When any of your [Xros Heart] trait Digimon cards with DigiXros requirements would be played, by suspending this Tamer, cards from under your Tamers can also be placed for their DigiXros.",
+        "name": "Taiki Kudo",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT19-079.html",
+          "locator": "#BT19-079",
+          "sha256": "7004003a10816d7504f5dea83d5b77ee41dffd09aa9f6acf6739161f9ccd9ada",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT19-079&search=true"
+        },
+        "play_cost": 4,
+        "security_text": "[Security] Play this card without paying the cost.",
+        "special_conditions": {},
+        "traits": [
+          "General",
+          "Xros Heart"
+        ],
+        "type": "Tamer",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT21-011": {
+        "attribute": "Data",
+        "card_number": "BT21-011",
+        "colors": [
+          "Red",
+          "Yellow"
+        ],
+        "dp": 1000,
+        "form": "Rookie",
+        "inherited_text": "[Your Turn] This Digimon with the [Xros Heart] trait gains ＜Rush＞.",
+        "level": 3,
+        "main_text": "[Your Turn] When this Digimon would digivolve into a Digimon card with the [Xros Heart] or [Hero] trait, reduce the digivolution cost by 1.\n[On Deletion] ＜Save＞",
+        "name": "Shoutmon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Red Yellow 1 from Lv.2"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-011.html",
+          "locator": "#BT21-011",
+          "sha256": "2d3777f246d554e335f67b6b7b93177b43bd9f846cfdfdc66429ccabf43d27d5",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT21-011&search=true"
+        },
+        "play_cost": 3,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.2 w/[Xros Heart]/[Hero] trait: Cost 0"
+        },
+        "traits": [
+          "Mini Dragon",
+          "Xros Heart",
+          "Hero"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT21-021": {
+        "attribute": "Data",
+        "card_number": "BT21-021",
+        "colors": [
+          "Red",
+          "Yellow"
+        ],
+        "dp": 8000,
+        "form": "Ultimate",
+        "inherited_text": "[Your Turn] This Digimon with the [Xros Heart] trait gains ＜Rush＞.",
+        "level": 5,
+        "main_text": "This card is also treated as [Shoutmon] for DigiXros.\n[End of Attack] You may play 1 card with the [Xros Heart], [Blue Flare] or [Hero] trait from your hand with the play cost reduced by 5. If you did, delete this Digimon.\n[On Deletion] You may place 1 Digimon card with the [Xros Heart] or [Blue Flare] trait from your hand or trash under any of your Tamers. Then, ＜Save＞.",
+        "name": "OmniShoutmon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Red Yellow 4 from Lv.4"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-021.html",
+          "locator": "#BT21-021",
+          "sha256": "61d4900c3a9b6139b1b4ac0b417004b1ad633ae40ab52e5867b5e2d4e58a62f4",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT21-021&search=true"
+        },
+        "play_cost": 8,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] [Shoutmon]: Cost 4/Lv.4 w/[Xros Heart]/[Hero] trait: Cost 3",
+          "[Special Play Condition]": "DigiXros -2: [Shoutmon]"
+        },
+        "traits": [
+          "Dragonkin",
+          "Xros Heart",
+          "Hero"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT21-071": {
+        "attribute": "Tool",
+        "card_number": "BT21-071",
+        "colors": [
+          "Purple"
+        ],
+        "dp": 4000,
+        "form": "Sup./Appmon",
+        "inherited_text": "＜Link＞ [Appmon] trait: Cost 2 (Plug this card from the hand or battle area sideways into the specified Digimon in the battle area.)\n[When Linking] ＜Draw 2＞ and trash 2 cards in your hand.",
+        "level": 4,
+        "main_text": "[On Play] [When Digivolving] By placing 1 card with the [Appmon] or [Three Musketeers] trait from your hand or trash as 1 of your Digimon's bottom digivolution card, gain 1 memory.",
+        "name": "Scopemon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple 2 from Lv.3",
+          "Digivolve Cost 2": "Multicolor 2 from Stnd."
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-071.html",
+          "locator": "#BT21-071",
+          "sha256": "31662588b75b5baf646cbea33c767846920197c0903e212995cbcd561d5c2267",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT21-071&search=true"
+        },
+        "play_cost": 4,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.3 w/[Three Musketeers] in text: Cost 2"
+        },
+        "traits": [
+          "Monitoring"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT21-074": {
+        "attribute": "Navi",
+        "card_number": "BT21-074",
+        "colors": [
+          "Black",
+          "Purple"
+        ],
+        "dp": 7000,
+        "form": "Ult./Appmon",
+        "inherited_text": "＜Link＞ [Appmon] trait: Cost 3 (Plug this card from the hand or battle area sideways into the specified Digimon in the battle area.)\n[When Linking] Delete 1 of your opponent's level 4 or lower Digimon.",
+        "level": 5,
+        "main_text": "[On Play] [When Digivolving] By placing 1 [Appmon] or [Three Musketeers] trait card from your hand or trash as any of your Digimon's bottom digivolution card, until your opponent's turn ends, their effects can't return that Digimon to hands or decks or affect it with ＜De-Digivolve＞ effects.\n[When Digivolving] [When Attacking] [Once Per Turn] By trashing 1 card with the [Appmon] or [Three Musketeers] trait from your Digimon's digivolution cards, ＜De-Digivolve 1＞ 1 of your opponent's Digimon.",
+        "name": "Satellamon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple Black 4 from Lv.4",
+          "Digivolve Cost 2": "Multicolor 4 from Sup."
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-074.html",
+          "locator": "#BT21-074",
+          "sha256": "cfd78c344bacab72de5e7cccf0436a100a6d439355478f4b6dc73185b20652c0",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT21-074&search=true"
+        },
+        "play_cost": 7,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.4 w/[Three Musketeers] in text: Cost 3"
+        },
+        "traits": [
+          "GPS"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT21-083": {
+        "attribute": null,
+        "card_number": "BT21-083",
+        "colors": [
+          "Red",
+          "Yellow"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "[Start of Your Main Phase] By placing 1 Digimon card with the [Xros Heart], [Blue Flare] or [Hero] trait from your hand under this Tamer, ＜Draw 1＞ and gain 1 memory.\n[Your Turn] When your Digimon are played or digivolve, if any of them have the [Xros Heart] or [Hero] trait, by suspending this Tamer, one of them may attack.",
+        "name": "Taiki Kudo",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT21-083.html",
+          "locator": "#BT21-083",
+          "sha256": "06f424edfca46658cbb15351dce057c0e4d2d40e09965086758cc2ef8d5707fc",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT21-083&search=true"
+        },
+        "play_cost": 4,
+        "security_text": "[Security] Play this card without paying the cost.",
+        "special_conditions": {},
+        "traits": [
+          "General",
+          "Xros Heart",
+          "Hero"
+        ],
+        "type": "Tamer",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT24-088": {
+        "attribute": null,
+        "card_number": "BT24-088",
+        "colors": [
+          "Purple"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "[Start of Your Turn] If you have 4 or less memory, by returning this Tamer to the bottom of the deck, you may play 1 [Asuna Shiroki] or 1 level 4 or lower Digimon card with the [TS] trait or [Three Musketeers] in its text from your trash without paying the cost.\n[On Play] By trashing 1 card with [Three Musketeers] in its text or the [TS] trait from your hand, ＜Draw 2＞.",
+        "name": "Asuna Shiroki",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT24-088.html",
+          "locator": "#BT24-088",
+          "sha256": "5c3ab803705578b85bad6afd399123de7d4d035c8a5e53e00754dee181b65240",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT24-088&search=true"
+        },
+        "play_cost": 3,
+        "security_text": "[Security] Play this card without paying the cost.",
+        "special_conditions": {},
+        "traits": [
+          "TS"
+        ],
+        "type": "Tamer",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT25-005": {
+        "attribute": null,
+        "card_number": "BT25-005",
+        "colors": [
+          "Black"
+        ],
+        "dp": null,
+        "form": "In-Training",
+        "inherited_text": "[Your Turn] [Once Per Turn] When [Three Musketeers] trait cards are placed in this Digimon's digivolution cards, it may digivolve into a Digimon card with [Three Musketeers] in its text or the [TS] trait in the hand with the cost reduced by 2.",
+        "level": 2,
+        "main_text": "",
+        "name": "Pagumon",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-005.html",
+          "locator": "#BT25-005",
+          "sha256": "a54f9183748f8f977bc99f8bdac9a09597df8f823419c7a8b40a904f9dd807fa",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT25-005&search=true"
+        },
+        "play_cost": null,
+        "security_text": "",
+        "special_conditions": {},
+        "traits": [
+          "Lesser",
+          "Iliad",
+          "TS"
+        ],
+        "type": "Digi-Egg",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT25-078": {
+        "attribute": "Virus",
+        "card_number": "BT25-078",
+        "colors": [
+          "Purple"
+        ],
+        "dp": 1000,
+        "form": "Rookie",
+        "inherited_text": "＜Retaliation＞ (When only this Digimon is deleted in battle, delete the Digimon it battled.)",
+        "level": 3,
+        "main_text": "[When Moving] [On Play] Reveal the top 3 cards of your deck. Among them, add 1 card with [Three Musketeers] in its text to the hand, or you may place 1 [Three Musketeers] trait card as this Digimon's bottom digivolution card. Return the rest to the bottom of the deck.",
+        "name": "Gazimon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple 0 from Lv.2"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-078.html",
+          "locator": "#BT25-078",
+          "sha256": "a94ff674c843ac88a6b09a9045ab26839de18d08306329652969daf3a05c2722",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT25-078&search=true"
+        },
+        "play_cost": 3,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.2 w/[Three Musketeers] in text or w/[TS] trait: Cost 0"
+        },
+        "traits": [
+          "Mammal",
+          "Iliad",
+          "TS"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT25-082": {
+        "attribute": "Virus",
+        "card_number": "BT25-082",
+        "colors": [
+          "Black",
+          "Purple"
+        ],
+        "dp": 6000,
+        "form": "Champion",
+        "inherited_text": "[When Attacking] [Once Per Turn] By placing 1 [Three Musketeers] trait card from your hand or trash as this Digimon's bottom digivolution card, ＜Draw 1＞.",
+        "level": 4,
+        "main_text": "[On Play] [When Digivolving] If you have 1 or fewer Tamers, you may play 1 Tamer card with [Three Musketeers] in its text from your hand without paying the cost.\n[All Turns] While you have a Tamer with [Three Musketeers] in its text, this Digimon may digivolve into a [Three Musketeers] trait Digimon card for a digivolution cost of 4, ignoring digivolution requirements.",
+        "name": "BlackGatomon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple Black 3 from Lv.3"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-082.html",
+          "locator": "#BT25-082",
+          "sha256": "0123b37b79a7a2dfb610cfbc9427c84e219cde80af89687839e142f93162a6f7",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT25-082&search=true"
+        },
+        "play_cost": 6,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.3 w/[Three Musketeers] in text or w/[TS] trait: Cost 2"
+        },
+        "traits": [
+          "Dark Animal",
+          "Iliad",
+          "TS"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT25-083": {
+        "attribute": "Virus",
+        "card_number": "BT25-083",
+        "colors": [
+          "Purple"
+        ],
+        "dp": 7000,
+        "form": "Ultimate",
+        "inherited_text": "[On Deletion] You may play 1 level 4 or lower Digimon card with [Three Musketeers] in its text from your trash without paying the cost.",
+        "level": 5,
+        "main_text": "[On Play] [When Digivolving] By placing 1 [Three Musketeers] trait card from your hand or trash as any of your Digimon's bottom digivolution cards, ＜Draw 1＞.\n[When Digivolving] [When Attacking] [Once Per Turn] By trashing 1 Option card from any of your Digimon's digivolution cards, you may use 1 [Three Musketeers] trait Option card from your trash with the cost reduced by 3.",
+        "name": "LadyDevimon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple 3 from Lv.4"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-083.html",
+          "locator": "#BT25-083",
+          "sha256": "67ba73d1566d13782897b0ebf82aa6c14e4f6478f076a3f22602f27a4d2a349b",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT25-083&search=true"
+        },
+        "play_cost": 7,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.4 w/[Three Musketeers] in text or w/[TS] trait: Cost 3"
+        },
+        "traits": [
+          "Fallen Angel",
+          "Titan",
+          "TS"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT25-085": {
+        "attribute": "Virus",
+        "card_number": "BT25-085",
+        "colors": [
+          "Black",
+          "Purple"
+        ],
+        "dp": 12000,
+        "dual_option": {
+          "arts_digivolve": true,
+          "colors": [
+            "Purple"
+          ],
+          "main_text": "＜Use Req. ([Three Musketeers] in text)＞ (Specified cards let you ignore color requirements.)\n[Main] Delete 1 of your opponent's highest level Digimon. Then, you may place 1 [Three Musketeers] trait card from your hand or trash as any of your Digimon's bottom digivolution card.\n＜Arts Digivolve＞ (Instead of trashing after use, your cards may digivolve into this card without paying the cost.)",
+          "use_cost": 6
+        },
+        "form": "Mega",
+        "inherited_text": "",
+        "level": 6,
+        "main_text": "＜Blocker＞\n[When Digivolving] [When Attacking] [Once Per Turn] You may use 1 [Three Musketeers] or [TS] trait Option card from your hand or this Digimon's digivolution cards without paying the cost.\n[When Digivolving] [When Attacking] [Counter] [Once Per Turn] By trashing 1 Option card from any of your Digimon's digivolution cards or link cards, this Digimon unsuspends.",
+        "name": "BeelStarmon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple Black 4 from Lv.5"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-085.html",
+          "locator": "#BT25-085",
+          "sha256": "fa25e242cf4c4cce0f2680c78a65c38a8f18c78d073809e7513271c53904da51",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT25-085&search=true"
+        },
+        "play_cost": null,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.5 w/[Three Musketeers] in text or w/[TS] trait: Cost 3"
+        },
+        "traits": [
+          "Wizard",
+          "Three Musketeers",
+          "Iliad",
+          "TS"
+        ],
+        "type": "Digimon/Option",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT25-092": {
+        "attribute": null,
+        "card_number": "BT25-092",
+        "colors": [
+          "Purple"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "[Start of Your Main Phase] By trashing 1 card with [Three Musketeers] in its text or the [TS] trait from your hand, ＜Draw 1＞ and gain 1 memory.\n[Main] By suspending this Tamer and trashing 1 Option card from your hand or your Digimon's digivolution cards, 1 of your Digimon may digivolve into a Digimon card with [Three Musketeers] in its text or the [TS] trait in the hand or trash with the cost reduced by 1.",
+        "name": "Asuna Shiroki",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT25-092.html",
+          "locator": "#BT25-092",
+          "sha256": "d7d653bcd0efdfaacc802068bbdbf546197ba766d8468edd25923f012cf8e2fc",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT25-092&search=true"
+        },
+        "play_cost": 4,
+        "security_text": "[Security] Play this card without paying the cost.",
+        "special_conditions": {},
+        "traits": [
+          "TS"
+        ],
+        "type": "Tamer",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT26-016": {
+        "attribute": "Vaccine",
+        "card_number": "BT26-016",
+        "colors": [
+          "Red",
+          "Yellow"
+        ],
+        "dp": 12000,
+        "form": "Mega",
+        "inherited_text": "",
+        "level": 6,
+        "main_text": "＜Piercing＞ ＜Engage＞ (At the end of your turn, this Digimon may attack.)\n[On Play] [When Digivolving] [When Attacking] [Once Per Turn] You may delete 1 of your opponent's Digimon with as much DP as this Digimon or less. Then, by returning 3 cards in trashes to the bottom of the deck, ＜Recovery +1＞.\n[All Turns] [Once Per Turn] When this Digimon would leave the battle area, by returning your top security card to the bottom of the deck, it doesn't leave.",
+        "name": "Chronomon: Holy Mode",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Red Yellow 4 from Lv.5"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT26-016.html",
+          "locator": "#BT26-016",
+          "sha256": "76040198ff7c05346b5e9eae55d9e17e9e613dc9103828fbdb37bc3ddac31b76",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT26-016&search=true"
+        },
+        "play_cost": 12,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.5 w/[TS] trait: Cost 3"
+        },
+        "traits": [
+          "Shaman",
+          "Iliad",
+          "TS"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT26-078": {
+        "attribute": "Vaccine",
+        "card_number": "BT26-078",
+        "colors": [
+          "Green",
+          "Purple"
+        ],
+        "dp": 13000,
+        "form": "Mega",
+        "inherited_text": "",
+        "level": 6,
+        "main_text": "{Trash} [Your Turn] When any of your [Chronomon] text or [Titan] trait Digimon are played, if your opponent has 5 or more memory, by returning this card to the bottom of the deck, 1 of them gains ＜Rush＞ and ＜Execute＞ for the turn.\n[On Play] [When Digivolving] By deleting this Digimon, you may play 1 play cost 12 or lower [Chronomon] text or [Titan] trait card from your trash without paying the cost.",
+        "name": "Cherubimon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple Green 5 from Lv.5"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT26-078.html",
+          "locator": "#BT26-078",
+          "sha256": "7e5fecb721e97d0a9c72d02a1594c669ee411bf0f63f1644b882e6c06235407f",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT26-078&search=true"
+        },
+        "play_cost": 13,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.5 w/[TS] trait: Cost 5"
+        },
+        "traits": [
+          "Cherub",
+          "Titan",
+          "TS"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT26-083": {
+        "attribute": "Virus",
+        "card_number": "BT26-083",
+        "colors": [
+          "Yellow",
+          "Purple"
+        ],
+        "dp": 14000,
+        "form": "Mega",
+        "inherited_text": "",
+        "level": 7,
+        "main_text": "＜Rush＞ ＜Piercing＞ ＜Execute＞ ＜Decode ([Junomon]/Lv.5 or lower w/[Iliad] trait)＞\n[On Play] [When Digivolving] Trash all of your security cards. For each card this effect trashed, delete 1 of your opponent's Digimon. Then, ＜Recovery +3＞.\n[On Deletion] Give all of your opponent's Digimon ＜Security A. -1＞ until their turn ends.",
+        "name": "Junomon: Hysteric Mode",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple Yellow 4 from Lv.6"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT26-083.html",
+          "locator": "#BT26-083",
+          "sha256": "88bca313f48a676495d159b053a22db5d5c6f99cbcd1671535694b3958437e62",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT26-083&search=true"
+        },
+        "play_cost": 14,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.6 w/[TS] trait: Cost 4",
+          "[Special Play Condition]": "Assembly -4: [Junomon]"
+        },
+        "traits": [
+          "Shaman",
+          "Olympos XII",
+          "Iliad",
+          "TS"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "BT8-097": {
+        "attribute": null,
+        "card_number": "BT8-097",
+        "colors": [
+          "Red"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "Reduce the memory cost of this card in your hand by 1 for each Digimon your opponent has in play.\n[Main] Your opponent can't play Digimon by effects until the end of their turn. Delete all of your opponent's Digimon with 6000 DP or less.",
+        "name": "Crimson Blaze",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-BT8-097.html",
+          "locator": "#BT8-097",
+          "sha256": "b299ee10fca950064f4ef3d05cab04b101c985b4038dc9cf5528bb46c4e08b9c",
+          "url": "https://world.digimoncard.com/cards/?card_no=BT8-097&search=true"
+        },
+        "play_cost": 6,
+        "security_text": "[Security] Activate this card's [Main] effect.",
+        "special_conditions": {},
+        "traits": [],
+        "type": "Option",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "EX7-008": {
+        "attribute": "Vaccine",
+        "card_number": "EX7-008",
+        "colors": [
+          "Red"
+        ],
+        "dp": 1000,
+        "form": "Rookie",
+        "inherited_text": "[Your Turn] This Digimon gets +2000 DP.",
+        "level": 3,
+        "main_text": "[On Play] Reveal the top 3 cards of your deck. Add 1 card with [Three Musketeers] in its text and 1 Option card with a use cost of 6 among them to the hand. Return the rest to the bottom of the deck.",
+        "name": "ToyAgumon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Red 0 from Lv.2"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-008.html",
+          "locator": "#EX7-008",
+          "sha256": "1a0181bc0964e3897e8bc5c3c8be8a87fe77bc191e7d2725a5d1a3c91dc7e629",
+          "url": "https://world.digimoncard.com/cards/?card_no=EX7-008&search=true"
+        },
+        "play_cost": 3,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.2 w/[Three Musketeers] in text: Cost 0"
+        },
+        "traits": [
+          "Puppet"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "EX7-051": {
+        "attribute": "Data",
+        "card_number": "EX7-051",
+        "colors": [
+          "Purple"
+        ],
+        "dp": 1000,
+        "form": "Rookie",
+        "inherited_text": "＜Retaliation＞ (When only this Digimon is deleted in battle, delete the Digimon it battled.)",
+        "level": 3,
+        "main_text": "[Start of Your Main Phase] By placing 1 Option card with the [Three Musketeers] trait from your hand or trash as 1 of your Digimon's bottom digivolution card, ＜Draw 1＞.",
+        "name": "Sparrowmon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple 0 from Lv.2"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-051.html",
+          "locator": "#EX7-051",
+          "sha256": "04e5ef952b33c559e3f9055a0b52bcfa549ff63c92ca3390c33b4dc911507b2c",
+          "url": "https://world.digimoncard.com/cards/?card_no=EX7-051&search=true"
+        },
+        "play_cost": 3,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.2 w/[Three Musketeers] in text: Cost 0"
+        },
+        "traits": [
+          "Avian"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "EX7-070": {
+        "attribute": null,
+        "card_number": "EX7-070",
+        "colors": [
+          "Black"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "When effects trash this card from digivolution cards, ＜De-Digivolve 1＞ 1 of your opponent's Digimon.\nWhile you have a [Three Musketeers] trait Digimon, you may ignore this card's color requirements.\n[Main] Delete 1 of your opponent's Digimon with the lowest play cost. Then, place this card as the bottom digivolution card of 1 of your [Three Musketeers] trait Digimon.",
+        "name": "Der Blitz",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-070.html",
+          "locator": "#EX7-070",
+          "sha256": "2a1ff5e734da961219f28a21b8eca0154512aac9bd1fcc7eaf826d6bfcbc3660",
+          "url": "https://world.digimoncard.com/cards/?card_no=EX7-070&search=true"
+        },
+        "play_cost": 6,
+        "security_text": "[Security] Delete 1 of your opponent's Digimon with the lowest play cost.",
+        "special_conditions": {},
+        "traits": [
+          "Three Musketeers"
+        ],
+        "type": "Option",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "EX7-071": {
+        "attribute": null,
+        "card_number": "EX7-071",
+        "colors": [
+          "Purple"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "When effects trash this card from digivolution cards, gain 1 memory.\nWhile you have a [Three Musketeers] trait Digimon, you may ignore this card's color requirements.\n[Main] Delete 1 of your opponent's level 3, 1 of their level 4, and 1 of their level 5 Digimon. Then, place this card as the bottom digivolution card of 1 of your [Three Musketeers] trait Digimon.",
+        "name": "Hurricane Screw Shot",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-071.html",
+          "locator": "#EX7-071",
+          "sha256": "01c08ced1e6b197412899a78025e403dad14f8dbe20d314ff72620eac7bb93b6",
+          "url": "https://world.digimoncard.com/cards/?card_no=EX7-071&search=true"
+        },
+        "play_cost": 6,
+        "security_text": "[Security] Delete 1 of your opponent's level 3, 1 of their level 4, and 1 of their level 5 Digimon.",
+        "special_conditions": {},
+        "traits": [
+          "Three Musketeers"
+        ],
+        "type": "Option",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "EX7-073": {
+        "attribute": "Virus",
+        "card_number": "EX7-073",
+        "colors": [
+          "Purple"
+        ],
+        "dp": 12000,
+        "form": "Mega",
+        "inherited_text": "",
+        "level": 6,
+        "main_text": "[When Digivolving] You may use 1 Option card with [Three Musketeers] in its text from your hand without paying the cost.\n[When Digivolving] [When Attacking] By trashing 2 cards with the [Three Musketeers] trait from this Digimon's digivolution cards, delete 1 of your opponent's Digimon with the highest level, and trash their top security card.",
+        "name": "BeelStarmon (X Antibody)",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Purple 4 from Lv.5"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-EX7-073.html",
+          "locator": "#EX7-073",
+          "sha256": "706e6e75e07613af87de788817785145966e38226219bd0822545c5cc6847ed3",
+          "url": "https://world.digimoncard.com/cards/?card_no=EX7-073&search=true"
+        },
+        "play_cost": 12,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.6 w/[Three Musketeers] trait w/o [X Antibody] trait: Cost 1"
+        },
+        "traits": [
+          "Wizard",
+          "X Antibody",
+          "Three Musketeers"
+        ],
+        "type": "Digimon",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "LM-032": {
+        "attribute": null,
+        "card_number": "LM-032",
+        "colors": [
+          "Purple"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "[Main] 1 of your purple Digimon may digivolve into a purple Digimon card in the hand with the digivolution cost reduced by 3. Then, place this card in the battle area.\n[Start of Your Turn] If your opponent has a Digimon, ＜Delay＞.\n・Return 1 purple Digimon card from your trash to the top of the deck. Then, if you don't have a Digimon, you may play 1 purple Digimon card with 2000 DP or less from your trash without paying the cost.",
+        "name": "Purple Scramble",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-LM-032.html",
+          "locator": "#LM-032",
+          "sha256": "9e62bb0329b16b57681fb62c6ac991a530899ea1d391ea9481ca70c900eb142c",
+          "url": "https://world.digimoncard.com/cards/?card_no=LM-032&search=true"
+        },
+        "play_cost": 2,
+        "security_text": "[Security] You may play 1 purple Digimon card with 2000 DP or less from your trash without paying the cost. Then, add this card to the hand.",
+        "special_conditions": {},
+        "traits": [],
+        "type": "Option",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "LM-067": {
+        "attribute": "Virus",
+        "card_number": "LM-067",
+        "colors": [
+          "Black"
+        ],
+        "dp": 13000,
+        "dual_option": {
+          "arts_digivolve": true,
+          "colors": [
+            "Black"
+          ],
+          "main_text": "＜Use Req. ([Three Musketeers] in text)＞ (Specified cards let you ignore color requirements.)\n[Main] ＜De-Digivolve 3＞ 3 of your opponent's Digimon. Then, you may place 1 [Three Musketeers] trait card from your hand or trash as any of your Digimon's bottom digivolution card.\n＜Arts Digivolve＞ (Instead of trashing after use, your cards may digivolve into this card without paying the cost.)",
+          "use_cost": 6
+        },
+        "form": "Mega",
+        "inherited_text": "",
+        "level": 6,
+        "main_text": "＜Reboot＞ ＜Blocker＞ ＜Fragment 《3》＞\n[When Digivolving] [Counter] [Once Per Turn] Reveal the top 6 cards of your deck. You may play or use 1 play or use cost 6 or lower [Three Musketeers] text card among them without paying the cost. Return the rest to the bottom of the deck.\n[When Digivolving] [When Attacking] By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards, for each one trashed, delete 1 of your opponent's play cost 7 or lower Digimon.",
+        "name": "Gundramon",
+        "normal_digivolution": {
+          "Digivolve Cost 1": "Black 4 from Lv.5"
+        },
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-LM-067.html",
+          "locator": "#LM-067",
+          "sha256": "3178430636f5edc8686b3c5c73177040daf16aca15b031db80964865428d9258",
+          "url": "https://world.digimoncard.com/cards/?card_no=LM-067&search=true"
+        },
+        "play_cost": null,
+        "security_text": "",
+        "special_conditions": {
+          "[Special Digivolution Condition]": "[Digivolve] Lv.5 w/[Three Musketeers] in text or w/[TS] trait: Cost 4"
+        },
+        "traits": [
+          "Machine",
+          "Three Musketeers",
+          "Titan",
+          "TS"
+        ],
+        "type": "Digimon/Option",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "P-180": {
+        "attribute": null,
+        "card_number": "P-180",
+        "colors": [
+          "Red"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "When effects trash this card from digivolution cards, delete 1 of your opponent's 7000 DP or lower Digimon.\nWhile you have a [Three Musketeers] trait Digimon, you can ignore this card's color requirements.\n[Main] Trash your opponent's top security card. Then, place this card as the bottom digivolution card of 1 of your [Three Musketeers] trait Digimon.",
+        "name": "Bind Red Trigger",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-P-180.html",
+          "locator": "#P-180",
+          "sha256": "e736d982dbf79d2156d2432732fbbc4cb0112dac4693a63a4cfff28e1ad83a45",
+          "url": "https://world.digimoncard.com/cards/?card_no=P-180&search=true"
+        },
+        "play_cost": 6,
+        "security_text": "[Security] Delete 1 of your opponent's Digimon with the highest DP.",
+        "special_conditions": {},
+        "traits": [
+          "Three Musketeers"
+        ],
+        "type": "Option",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      },
+      "P-224": {
+        "attribute": null,
+        "card_number": "P-224",
+        "colors": [
+          "Black"
+        ],
+        "dp": null,
+        "form": null,
+        "inherited_text": "",
+        "level": null,
+        "main_text": "[Start of Your Main Phase] [On Play] By placing 1 [Xros Heart] or [Twilight] trait Digimon card from your hand or trash under this Tamer, if you have 7 or fewer cards in your hand, ＜Draw 1＞.\n[Main] By suspending this Tamer, you may play 1 level 5 or higher [Xros Heart] trait Digimon card from under any of your Tamers with the play cost reduced by 1.",
+        "name": "Kotone Amano",
+        "normal_digivolution": {},
+        "official_source": {
+          "file": "RULES/matchups/beelstarmon-vs-shoutmon-x7-2026-12-04/sources/official-P-224.html",
+          "locator": "#P-224",
+          "sha256": "d164e29e7fbd2315542af38b37e05b5a9010eab741b99e6d0e6aeb3149759242",
+          "url": "https://world.digimoncard.com/cards/?card_no=P-224&search=true"
+        },
+        "play_cost": 3,
+        "security_text": "[Security] Play this card without paying the cost.",
+        "special_conditions": {},
+        "traits": [
+          "Xros Heart",
+          "Twilight"
+        ],
+        "type": "Tamer",
+        "verification_status": "OFFICIAL_HTML_EXTRACTED_PENDING_INDEPENDENT_REVIEW"
+      }
+    },
+    "decks": {
+      "A": {
+        "eggs": [
+          {
+            "card_number": "BT25-005",
+            "quantity": 4
+          }
+        ],
+        "label": "BeelStarmon",
+        "main": [
+          {
+            "card_number": "BT21-071",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT21-074",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT24-088",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-078",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-082",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-083",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-085",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT25-092",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT26-016",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT26-078",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT26-083",
+            "quantity": 1
+          },
+          {
+            "card_number": "EX7-008",
+            "quantity": 3
+          },
+          {
+            "card_number": "EX7-051",
+            "quantity": 3
+          },
+          {
+            "card_number": "EX7-070",
+            "quantity": 1
+          },
+          {
+            "card_number": "EX7-071",
+            "quantity": 3
+          },
+          {
+            "card_number": "EX7-073",
+            "quantity": 2
+          },
+          {
+            "card_number": "LM-032",
+            "quantity": 1
+          },
+          {
+            "card_number": "LM-067",
+            "quantity": 1
+          },
+          {
+            "card_number": "P-180",
+            "quantity": 4
+          }
+        ],
+        "source_id": "user-supplied-2026-12-04-beelstarmon"
+      },
+      "B": {
+        "eggs": [
+          {
+            "card_number": "BT10-003",
+            "quantity": 4
+          }
+        ],
+        "label": "Shoutmon X7",
+        "main": [
+          {
+            "card_number": "AD1-006",
+            "quantity": 3
+          },
+          {
+            "card_number": "AD1-013",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT10-087",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT12-011",
+            "quantity": 2
+          },
+          {
+            "card_number": "BT19-008",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT19-014",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT19-035",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT19-038",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT19-051",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT19-057",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT19-061",
+            "quantity": 3
+          },
+          {
+            "card_number": "BT19-079",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT21-011",
+            "quantity": 1
+          },
+          {
+            "card_number": "BT21-021",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT21-083",
+            "quantity": 4
+          },
+          {
+            "card_number": "BT8-097",
+            "quantity": 2
+          },
+          {
+            "card_number": "P-224",
+            "quantity": 2
+          }
+        ],
+        "source_id": "user-supplied-2026-12-04-shoutmon_x7"
+      }
+    },
+    "rules": {
+      "as_of_date": "2026-12-04",
+      "language": "English",
+      "name": "English worldwide current",
+      "official_source": {
+        "file": "RULES/official/general_rule_v4.4_20261120.pdf",
+        "sha256": "4c1c601dd9309772a4c97285f443e0c72065246bd4198931c5c06cd3fb0913c1",
+        "url": "https://world.digimoncard.com/rule/pdf/general_rule.pdf?20261120="
+      },
+      "region": "English-version worldwide rules",
+      "selection_status": "USER_SELECTED_ENGLISH_WORLDWIDE"
+    },
+    "schema": "imported-matchup-context-v1"
+  },
+  "matchup_id": "ebfa9f4b883ef39bed50cf7f912e2b10dbfebab3e7584312a7b355fc795cdc12"
+}

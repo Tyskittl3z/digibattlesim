@@ -9,12 +9,14 @@ from battlefield_scope import assert_basic_board_scope
 from match_preparation import _rules
 
 PLAIN_SECURITY = frozenset(('EX1-013','ST7-05','BT9-011'))
+_BT25_078_RETALIATION = ('＜Retaliation＞ (When only this Digimon is deleted in battle, '
+                         'delete the Digimon it battled.)')
 ATTACK_FIELDS = frozenset(('attacker','attacker_instance','target','target_instance',
                           'controller','defender','window','counter_used','block_used','checked'))
 
 
-def _evidence(root):
-    return {**_rules(root),'locator':'Comprehensive rules v4.3: 1-2; 7-1-2-1; 11; 12; 13; 14; 15-3-1'}
+def _evidence(root,context):
+    return {**_rules(root,context),'locator':'Comprehensive rules v4.3: 1-2; 7-1-2-1; 11; 12; 13; 14; 15-3-1'}
 
 
 def validate_attack(state):
@@ -117,6 +119,13 @@ def _declare(r,seat,c,root,*,from_end_effect=False):
     from selected_mechanics import _collect_orientation_reactions,collect_rina_attack_jamming
     effects=_collect_orientation_reactions(r,seat,stack,suspended_before)
     effects.extend(collect_rina_attack_jamming(r,seat,c['attacker']))
+    if top.card_number=='BT20-102':
+        from raid_effect import EFFECT as RAID_EFFECT,LINE as RAID_LINE
+        if RAID_LINE not in r.context.card(seat,top.card_number).effect_text('main_text').splitlines():
+            raise RuntimeHalt('RAID_PRINTED_TEXT_CHANGED')
+        effects.append({'seat':seat,'source':top.key,'effect_id':RAID_EFFECT,'field':'main_text',
+                        'trigger':{'kind':'When Attacking','attacker':top.key,
+                                   'declared_target':target}})
     if trigger_lines(r.context.card(seat,top.card_number).effect_text('main_text'),'When Attacking'):
         # Scope above proved the exact printed line. Shared once-per-turn
         # usage covers the same effect's other printed activation windows.
@@ -148,7 +157,7 @@ def _declare(r,seat,c,root,*,from_end_effect=False):
 
 def declare_attack(runtime,seat,attacker,target,root):
     return runtime._control_command('DECLARE_ATTACK',seat,
-        {'attacker':attacker,'target':target,'rules':_evidence(root)},
+        {'attacker':attacker,'target':target,'rules':_evidence(root,runtime.context)},
         lambda r,s,c:_declare(r,s,c,root))
 
 
@@ -185,7 +194,7 @@ def _counter(r,seat,c,root):
 
 
 def choose_counter(runtime,seat,card,root):
-    return runtime._control_command('COUNTER_CHOICE',seat,{'card':card,'rules':_evidence(root)},
+    return runtime._control_command('COUNTER_CHOICE',seat,{'card':card,'rules':_evidence(root,runtime.context)},
         lambda r,s,c:_counter(r,s,c,root),allow_attack=True)
 
 
@@ -213,7 +222,7 @@ def _block(r,seat,c,root):
 
 
 def choose_blocker(runtime,seat,card,root):
-    return runtime._control_command('BLOCK_CHOICE',seat,{'card':card,'rules':_evidence(root)},
+    return runtime._control_command('BLOCK_CHOICE',seat,{'card':card,'rules':_evidence(root,runtime.context)},
         lambda r,s,c:_block(r,s,c,root),allow_attack=True)
 
 
@@ -412,18 +421,30 @@ def _confirm(r,seat,c,root,*,evade_decision=None):
     if evade_decision is not None and evade_decision[2]:
         losses.remove('ATTACKER')
         deletions = []
+    retaliation=[source.key for source in attacker.cards[:-1]
+        if source.card_number=='BT25-078'
+        and r.context.card(seat,source.card_number).effect_text('inherited_text')
+           ==_BT25_078_RETALIATION]
+    if len(retaliation)>1:
+        raise RuntimeHalt('SECURITY_RETALIATION_MULTIPLE_SOURCES_UNREVIEWED')
+    retaliates=bool(retaliation) and 'ATTACKER' in losses
+    if retaliates and ('[On Deletion]' in definition.effect_text('main_text')
+            or 'when deleted' in definition.effect_text('main_text').lower()):
+        raise RuntimeHalt('SECURITY_RETALIATION_DELETION_TRIGGER_UNREVIEWED: '+checked.key)
     assert_combat_consequences_scope(r,deletions, security_owner=other,
         evade_declined=[evade_decision[:2]] if evade_decision is not None and not evade_decision[2] else ())
     s.zones[other]['security'].pop()
     if 'ATTACKER' in losses:_delete(r,seat,a['attacker'])
     s.zones[other]['trash'].append(checked)
     a['checked']=checked.key;a['window']='END'
-    return {'success':True,'checked_card':checked.key,'attacker_deleted':'ATTACKER' in losses,
-            'security_card_deleted':False,'source':evidence}
+    result={'success':True,'checked_card':checked.key,'attacker_deleted':'ATTACKER' in losses,
+            'security_card_deleted':retaliates,'source':evidence}
+    if retaliates:result['retaliation_source']=retaliation[0]
+    return result
 
 
 def confirm_attack(runtime,seat,root):
-    return runtime._control_command('CONFIRM_ATTACK',seat,{'rules':_evidence(root)},
+    return runtime._control_command('CONFIRM_ATTACK',seat,{'rules':_evidence(root,runtime.context)},
         lambda r,s,c:_confirm(r,s,c,root),allow_attack=True)
 
 
@@ -434,5 +455,5 @@ def _end(r,seat,c,root):
 
 
 def end_attack(runtime,seat,root):
-    return runtime._control_command('END_ATTACK',seat,{'rules':_evidence(root)},
+    return runtime._control_command('END_ATTACK',seat,{'rules':_evidence(root,runtime.context)},
         lambda r,s,c:_end(r,s,c,root),allow_attack=True)

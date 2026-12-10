@@ -1,5 +1,47 @@
 # Permanent Codex instructions — Digimon Battle Simulator
 
+## Fresh proposal-first restart — 2026-12-09
+- The user asked to restart with the submitted BeelStarmon (A) and Shoutmon
+  X7 (B) lists. The new Game 1 opening is saved at
+  `ARTIFACTS/proposal-first-beel-x7-2026-12-09/game-0001-opening.json`, seed
+  `8295383704865843137`, A first. Preserve it separately from the old
+  diagnostic Game 0000. Its first seven actions passed programmed opening
+  checks and Bot C; Bot A's ToyAgumon EX7-008 play proposal is unreviewed and
+  changed no state. There is no independent card-text referee yet, no learning
+  update, and zero 60-game/final-evaluation credit. Read that artifact's README
+  before continuing. Do not silently process EX7-008 through a card-specific
+  bot choice generator or count this opening as a completed game.
+
+## Latest proposal-and-judge correction — 2026-12-08
+- The user again rejected advancing the game by adding a card-specific choice
+  generator for each encountered effect. Bots A/B must propose actions from
+  their own current information and the printed card text. A separate judge
+  must assess the proposal against the live state, Bandai wording and rules;
+  Bot C records the resulting physical state. Log rejected proposals as
+  rejected, without changing the game or scoring them as poor plays.
+- The current `pending_choice` path offers bot choices from card-specific
+  handlers. `judge_ledger` audits transactions and source pins, while
+  `semantic_gate` checks coded expectations. This is not an independent
+  card-text referee. Do not describe the BeelStarmon/Shoutmon X7 diagnostic
+  checkpoint as evidence that bots read arbitrary cards or that the judge can
+  adjudicate unrestricted proposals. Do not continue its AD1-006 halt by
+  adding another effect-specific choice handler. Preserve its seed and trace;
+  first build and verify a proposal-first player/referee boundary, or clearly
+  disclose any remaining implementation limit before using its results.
+
+## Latest interaction-review correction — 2026-11-17
+- The user rejected advance or duplicate catalogs of every possible card
+  interaction. Bots choose from the live state and their own hand/card text;
+  the judge checks each proposed action against Bandai card text, Comprehensive
+  Rules and rulings at that moment. Save actual proposals, verdicts, state
+  changes and Bot C observations in the match log. Unsupported rules halt the
+  exact seed for repair and replay. A separate branch inventory is not a
+  prerequisite to fact-finding play or final eligibility.
+- A prospective fact-finding game may run with an `UNVERIFIED` document-date
+  lock for discovery, but carries zero certified credit until the required
+  source and match review is complete. Do not turn a software pass into a
+  rules-certified result.
+
 ## Latest user decision-policy instruction — 2026-11-11
 - The user wants each Bot A/B choice based on the current visible battle state,
   that bot's own hand and printed card text, with the fresh prior match report

@@ -1,0 +1,14 @@
+{
+  "accepted_fact_finding_credit": 0,
+  "current_record": "6f25a8927917cdef1ea263ed3f0c04149c9da3ab82664477c4e39bee520caff9",
+  "exact_replay": true,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "newly_accepted_commands": 7,
+  "next_halt": "PRINTED_BATTLE_EVOLUTION_ROUTE_UNSUPPORTED: source=A:BT25-082#1 target=A:BT21-074#1 Unsupported printed normal route: Multicolor 4 from Sup.",
+  "preserved_accepted_commands": 14,
+  "preserved_choice_args_and_physical_states": true,
+  "previous_record": "150d0358418d23369f7619f570dff3e39ee0ee5357d63f1a60d0179bb01849f6",
+  "schema": "fresh-matchup-prefix-proof-v1",
+  "seed": 3885992243947447115
+}

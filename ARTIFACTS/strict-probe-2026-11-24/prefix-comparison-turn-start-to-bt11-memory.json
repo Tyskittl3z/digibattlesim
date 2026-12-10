@@ -1,0 +1,26 @@
+{
+  "comparison_scope": "Same seed, prior selections and snapshots; excludes source-dependent execution_id and resolved-only decision outcome fields.",
+  "current_command_count": 161,
+  "current_file": "game-0000-after-bt11-turn-unsuspend-memory.json",
+  "current_halt_reason": "RULE_BT12_RETURN_NO_TARGET_UNREVIEWED",
+  "current_record_sha256": "3902381f52f4a42ebf6c9ab7db3f4baf3fdce19d635e8d07f7df1517a51787a4",
+  "fact_finding_credit": 0,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "previous_file": "game-0000-after-turn-start-unsuspend.json",
+  "previous_record_sha256": "0c4d73e72b717a00c7f8f004c5ea876d5696d613902a47d8ccaff2080045519b",
+  "retried_before_state_sha256": "55909cfb07be98f557319cc64f34b272b6fddffa5cc826738856b4818ca40fc4",
+  "retried_command_number": 160,
+  "retried_selection": {
+    "args": {
+      "choice": null,
+      "pending_id": "effect-56"
+    },
+    "command": "RESOLVE_PENDING",
+    "seat": "B"
+  },
+  "retried_status": "EXPERIMENTAL_RESOLVED",
+  "schema": "strict-probe-prefix-comparison-v1",
+  "seed": 8204123595783142766,
+  "unchanged_successful_prefix": 159
+}

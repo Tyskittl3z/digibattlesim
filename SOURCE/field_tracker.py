@@ -88,7 +88,9 @@ class FieldTracker:
                 if set(effect) == {'dp_bonus'}:
                     valid = type(effect['dp_bonus']) is int and effect['dp_bonus'] > 0
                 for key, allowed in (('keywords', ('Blocker', 'Evade', 'Jamming', 'Rush')),
-                                     ('restrictions', ('cannot_suspend',))):
+                                     ('restrictions', ('cannot_suspend',)),
+                                     ('protections', ('opponent_return_hand_deck',
+                                                      'opponent_de_digivolve'))):
                     if set(effect) == {key}:
                         values = effect[key]
                         valid = (isinstance(values, list) and bool(values)

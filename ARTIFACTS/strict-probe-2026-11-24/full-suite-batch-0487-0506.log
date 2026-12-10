@@ -1,0 +1,25 @@
+test_inori_no_valid_evolution_declines (test_matchup_v11_choices.ActiveChoiceTests.test_inori_no_valid_evolution_declines) ... ok
+test_inori_security_removal_triggers_optional_free_evolution (test_matchup_v11_choices.ActiveChoiceTests.test_inori_security_removal_triggers_optional_free_evolution) ... ok
+test_kunlun_uses_shambala_search_if_tentei (test_matchup_v11_choices.ActiveChoiceTests.test_kunlun_uses_shambala_search_if_tentei) ... ok
+test_sixty_experimental_games_balanced_complete_and_replayed (test_matchup_v11_choices.ActiveChoiceTests.test_sixty_experimental_games_balanced_complete_and_replayed) ... ok
+test_suspended_blocker_cannot_block (test_matchup_v11_choices.ActiveChoiceTests.test_suspended_blocker_cannot_block) ... ok
+test_buried_ryugumon_main_effect_not_inherited (test_matchup_v12_attack_sources.AttackSourceTests.test_buried_ryugumon_main_effect_not_inherited) ... ok
+test_illegal_high_cost_dianamon_is_not_offered (test_matchup_v12_attack_sources.AttackSourceTests.test_illegal_high_cost_dianamon_is_not_offered) ... ok
+test_inherited_elecmon_one_security_adds_and_recovers (test_matchup_v12_attack_sources.AttackSourceTests.test_inherited_elecmon_one_security_adds_and_recovers) ... ok
+test_inherited_elecmon_zero_security_recovers_without_card_to_hand (test_matchup_v12_attack_sources.AttackSourceTests.test_inherited_elecmon_zero_security_recovers_without_card_to_hand) ... ok
+test_inherited_manekimon_minus_2000 (test_matchup_v12_attack_sources.AttackSourceTests.test_inherited_manekimon_minus_2000) ... ok
+test_susanoomon_decode_halts_before_zone_changes (test_matchup_v12_attack_sources.AttackSourceTests.test_susanoomon_decode_halts_before_zone_changes) ... ok
+test_susanoomon_sends_unprotected_digimon_to_security (test_matchup_v12_attack_sources.AttackSourceTests.test_susanoomon_sends_unprotected_digimon_to_security) ... ok
+test_top_elecm_only_does_not_expose_inherited (test_matchup_v12_attack_sources.AttackSourceTests.test_top_elecm_only_does_not_expose_inherited) ... ok
+test_card_conservation (test_matchup_v8.MatchV8Acceptance.test_card_conservation) ... ok
+test_every_game_one_and_only_one_terminal_event_last (test_matchup_v8.MatchV8Acceptance.test_every_game_one_and_only_one_terminal_event_last) ... ok
+test_memory_never_overflows_10 (test_matchup_v8.MatchV8Acceptance.test_memory_never_overflows_10) ... ok
+test_only_current_41_loaded_cards (test_matchup_v8.MatchV8Acceptance.test_only_current_41_loaded_cards) ... ok
+test_replay_all_60 (test_matchup_v8.MatchV8Acceptance.test_replay_all_60) ... ok
+test_ryugumon_and_gasamon_explicitly_encountered (test_matchup_v8.MatchV8Acceptance.test_ryugumon_and_gasamon_explicitly_encountered) ... ok
+test_sixty_real_match_endings_fifty_fifty_first_player_schedule (test_matchup_v8.MatchV8Acceptance.test_sixty_real_match_endings_fifty_fifty_first_player_schedule) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 2.044s
+
+OK

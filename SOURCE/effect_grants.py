@@ -17,6 +17,7 @@ from effect_scheduler import source_stack
 GRANT_STATUS = 'effect_grants'
 _KEYWORDS = frozenset(('Blocker', 'Evade', 'Jamming', 'Rush'))
 _RESTRICTIONS = frozenset(('cannot_suspend',))
+_PROTECTIONS = frozenset(('opponent_return_hand_deck','opponent_de_digivolve'))
 _FIELDS = frozenset(('controller', 'source', 'source_instance', 'source_field',
     'source_kind', 'source_definition_sha256', 'source_text_sha256', 'target',
     'target_owner', 'target_instance', 'effect', 'created_turn', 'expires'))
@@ -37,6 +38,12 @@ def _effect(effect):
             if (type(restrictions) is list and restrictions
                     and all(type(item) is str and item in _RESTRICTIONS for item in restrictions)
                     and len(set(restrictions)) == len(restrictions)):
+                return copy.deepcopy(effect)
+        if set(effect) == {'protections'}:
+            protections = effect['protections']
+            if (type(protections) is list and protections
+                    and all(type(item) is str and item in _PROTECTIONS for item in protections)
+                    and len(set(protections)) == len(protections)):
                 return copy.deepcopy(effect)
     raise RuntimeHalt('GRANT_EFFECT_UNSUPPORTED')
 
@@ -186,6 +193,13 @@ def active_dp_bonus(runtime, controller, target_key):
 def active_restriction(runtime, target_owner, target_key, restriction):
     """Whether this target incarnation currently has the named applied restriction."""
     return any(restriction in record['effect'].get('restrictions', [])
+               for record in _active(runtime, target_owner, target_key))
+
+
+def active_protection(runtime, target_owner, target_key, protection):
+    if protection not in _PROTECTIONS:
+        raise RuntimeHalt('PROTECTION_QUERY_UNSUPPORTED')
+    return any(protection in record['effect'].get('protections', [])
                for record in _active(runtime, target_owner, target_key))
 
 

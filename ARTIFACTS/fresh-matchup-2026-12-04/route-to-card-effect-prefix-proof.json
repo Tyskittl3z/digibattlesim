@@ -1,0 +1,16 @@
+{
+  "comparison_scope": "Prior selections and physical state snapshots; excludes source-bound semantic_gate receipts and execution_id.",
+  "current_command_count": 15,
+  "current_halt_reason": "RULE_PLAY_CARD_TEXT_UNREVIEWED: BT19-061",
+  "exact_replay": true,
+  "fact_finding_credit": 0,
+  "final_evaluation_credit": 0,
+  "new_record_sha256": "150d0358418d23369f7619f570dff3e39ee0ee5357d63f1a60d0179bb01849f6",
+  "old_record_sha256": "1961cc4bfc4f475f9fd4965b4d3d80f22c27c3155f37a7086e7ac1911f694923",
+  "retried_command_number": 8,
+  "retried_status": "EXPERIMENTAL_RESOLVED",
+  "same_first": true,
+  "same_seed": true,
+  "schema": "fresh-matchup-prefix-comparison-v1",
+  "unchanged_successful_prefix": 7
+}

@@ -1,0 +1,25 @@
+test_ready_blocker_incapacitation_is_visible_and_expired_grants_do_not_count (test_interaction_scoring.InteractionScoringTests.test_ready_blocker_incapacitation_is_visible_and_expired_grants_do_not_count) ... ok
+test_removing_opposing_large_stack_has_greater_positive_impact_than_rookie (test_interaction_scoring.InteractionScoringTests.test_removing_opposing_large_stack_has_greater_positive_impact_than_rookie) ... ok
+test_security_checks_use_cumulative_tracker_counts_not_declarations (test_interaction_scoring.InteractionScoringTests.test_security_checks_use_cumulative_tracker_counts_not_declarations) ... ok
+test_tempo_exposes_each_axis_and_marks_conflicting_leads (test_interaction_scoring.InteractionScoringTests.test_tempo_exposes_each_axis_and_marks_conflicting_leads) ... ok
+test_before_state_must_match_the_independent_tracker_anchor (test_judge_ledger.JudgeLedgerTests.test_before_state_must_match_the_independent_tracker_anchor) ... ok
+test_failed_transaction_cannot_claim_rollback_after_state_changed (test_judge_ledger.JudgeLedgerTests.test_failed_transaction_cannot_claim_rollback_after_state_changed) ... ok
+test_mismatched_command_or_result_cannot_claim_a_validated_transaction (test_judge_ledger.JudgeLedgerTests.test_mismatched_command_or_result_cannot_claim_a_validated_transaction) ... ok
+test_missing_strict_rule_checker_is_a_software_gap (test_judge_ledger.JudgeLedgerTests.test_missing_strict_rule_checker_is_a_software_gap) ... ok
+test_pending_effect_receipt_binds_actual_before_pending_and_registered_wording (test_judge_ledger.JudgeLedgerTests.test_pending_effect_receipt_binds_actual_before_pending_and_registered_wording) ... ok
+test_receipt_binds_real_transaction_sources_and_conservation_without_certification (test_judge_ledger.JudgeLedgerTests.test_receipt_binds_real_transaction_sources_and_conservation_without_certification) ... ok
+test_snapshot_tampering_is_rejected_and_does_not_change_runtime (test_judge_ledger.JudgeLedgerTests.test_snapshot_tampering_is_rejected_and_does_not_change_runtime) ... ok
+test_software_gap_is_unrated_rejection_with_unchanged_state_not_illegality (test_judge_ledger.JudgeLedgerTests.test_software_gap_is_unrated_rejection_with_unchanged_state_not_illegality) ... ok
+test_unknown_and_missing_semantic_arguments_are_rejected (test_judge_ledger.JudgeLedgerTests.test_unknown_and_missing_semantic_arguments_are_rejected) ... ok
+test_egg_to_rookie_a (test_loaded_digivolution.LoadedCardEvolutionTests.test_egg_to_rookie_a) ... ok
+test_egg_to_rookie_b (test_loaded_digivolution.LoadedCardEvolutionTests.test_egg_to_rookie_b) ... ok
+test_exact_card_pool (test_loaded_digivolution.LoadedCardEvolutionTests.test_exact_card_pool) ... ok
+test_jupiter_line (test_loaded_digivolution.LoadedCardEvolutionTests.test_jupiter_line) ... ok
+test_known_route_scores_keep_printed_option (test_loaded_digivolution.LoadedCardEvolutionTests.test_known_route_scores_keep_printed_option) ... ok
+test_negative (test_loaded_digivolution.LoadedCardEvolutionTests.test_negative) ... ok
+test_toho_line (test_loaded_digivolution.LoadedCardEvolutionTests.test_toho_line) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 5.709s
+
+OK

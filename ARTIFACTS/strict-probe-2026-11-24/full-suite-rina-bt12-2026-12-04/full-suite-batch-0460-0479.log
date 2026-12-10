@@ -1,0 +1,25 @@
+test_duplicate_unknown_and_malformed_deck_entries_fail (test_match_context.ContextTests.test_duplicate_unknown_and_malformed_deck_entries_fail) ... ok
+test_effect_fields_must_be_explicit_not_silently_blank (test_match_context.ContextTests.test_effect_fields_must_be_explicit_not_silently_blank) ... ok
+test_egg_composition_is_part_of_identity (test_match_context.ContextTests.test_egg_composition_is_part_of_identity) ... ok
+test_missing_or_wrong_zone_definition_is_rejected (test_match_context.ContextTests.test_missing_or_wrong_zone_definition_is_rejected) ... ok
+test_new_context_has_exact_seated_inventory (test_match_context.ContextTests.test_new_context_has_exact_seated_inventory) ... ok
+test_order_is_normalized_but_seats_and_rules_are_bound (test_match_context.ContextTests.test_order_is_normalized_but_seats_and_rules_are_bound) ... ok
+test_text_change_invalidates_context (test_match_context.ContextTests.test_text_change_invalidates_context) ... ok
+test_copied_deck_text_must_equal_locked_source (test_match_evidence.MatchEvidenceTests.test_copied_deck_text_must_equal_locked_source) ... ok
+test_decision_context_records_board_but_not_facedown_zones (test_match_evidence.MatchEvidenceTests.test_decision_context_records_board_but_not_facedown_zones) ... ok
+test_replayed_cohort_streams_hash_bound_records_without_certification (test_match_evidence.MatchEvidenceTests.test_replayed_cohort_streams_hash_bound_records_without_certification) ... ok
+test_snapshot_covers_zones_pending_queues_once_state_and_rng (test_match_evidence.MatchEvidenceTests.test_snapshot_covers_zones_pending_queues_once_state_and_rng) ... ok
+test_both_initial_hands_dealt_before_first_redraw_decision (test_match_preparation.PreparationTests.test_both_initial_hands_dealt_before_first_redraw_decision) ... ok
+test_first_player_decides_before_second_and_each_decides_once (test_match_preparation.PreparationTests.test_first_player_decides_before_second_and_each_decides_once) ... ok
+test_invalid_choice_and_repeated_preparation_cannot_mutate (test_match_preparation.PreparationTests.test_invalid_choice_and_repeated_preparation_cannot_mutate) ... ok
+test_redraw_returns_entire_hand_shuffles_and_deals_five (test_match_preparation.PreparationTests.test_redraw_returns_entire_hand_shuffles_and_deals_five) ... ok
+test_security_top_deck_becomes_bottom_security_after_both_choices (test_match_preparation.PreparationTests.test_security_top_deck_becomes_bottom_security_after_both_choices) ... ok
+test_context_tampering_or_missing_definition_is_rejected (test_matchup_readiness.ReadinessTests.test_context_tampering_or_missing_definition_is_rejected) ... ok
+test_missing_official_source_stays_a_blocker_not_a_success (test_matchup_readiness.ReadinessTests.test_missing_official_source_stays_a_blocker_not_a_success) ... ok
+test_missing_region_blocks_even_with_exact_decks (test_matchup_readiness.ReadinessTests.test_missing_region_blocks_even_with_exact_decks) ... ok
+test_real_pair_never_reuses_legacy_matches_or_claims_readiness (test_matchup_readiness.ReadinessTests.test_real_pair_never_reuses_legacy_matches_or_claims_readiness) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 2.409s
+
+OK

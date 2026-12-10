@@ -1,0 +1,25 @@
+test_missing_strict_rule_checker_is_a_software_gap (test_judge_ledger.JudgeLedgerTests.test_missing_strict_rule_checker_is_a_software_gap) ... ok
+test_pending_effect_receipt_binds_actual_before_pending_and_registered_wording (test_judge_ledger.JudgeLedgerTests.test_pending_effect_receipt_binds_actual_before_pending_and_registered_wording) ... ok
+test_receipt_binds_real_transaction_sources_and_conservation_without_certification (test_judge_ledger.JudgeLedgerTests.test_receipt_binds_real_transaction_sources_and_conservation_without_certification) ... ok
+test_snapshot_tampering_is_rejected_and_does_not_change_runtime (test_judge_ledger.JudgeLedgerTests.test_snapshot_tampering_is_rejected_and_does_not_change_runtime) ... ok
+test_software_gap_is_unrated_rejection_with_unchanged_state_not_illegality (test_judge_ledger.JudgeLedgerTests.test_software_gap_is_unrated_rejection_with_unchanged_state_not_illegality) ... ok
+test_unknown_and_missing_semantic_arguments_are_rejected (test_judge_ledger.JudgeLedgerTests.test_unknown_and_missing_semantic_arguments_are_rejected) ... ok
+test_egg_to_rookie_a (test_loaded_digivolution.LoadedCardEvolutionTests.test_egg_to_rookie_a) ... ok
+test_egg_to_rookie_b (test_loaded_digivolution.LoadedCardEvolutionTests.test_egg_to_rookie_b) ... ok
+test_exact_card_pool (test_loaded_digivolution.LoadedCardEvolutionTests.test_exact_card_pool) ... ok
+test_jupiter_line (test_loaded_digivolution.LoadedCardEvolutionTests.test_jupiter_line) ... ok
+test_known_route_scores_keep_printed_option (test_loaded_digivolution.LoadedCardEvolutionTests.test_known_route_scores_keep_printed_option) ... ok
+test_negative (test_loaded_digivolution.LoadedCardEvolutionTests.test_negative) ... ok
+test_toho_line (test_loaded_digivolution.LoadedCardEvolutionTests.test_toho_line) ... ok
+test_unparsed_future_syntax_fails_closed (test_loaded_digivolution.LoadedCardEvolutionTests.test_unparsed_future_syntax_fails_closed) ... ok
+test_aegiomon_cannot_duplicate_tamer_name (test_loaded_effects.AdditionalEncounterTests.test_aegiomon_cannot_duplicate_tamer_name) ... ok
+test_aegiomon_cannot_pay_when_no_security (test_loaded_effects.AdditionalEncounterTests.test_aegiomon_cannot_pay_when_no_security) ... ok
+test_aegiomon_cost_plays_ts_tamer (test_loaded_effects.AdditionalEncounterTests.test_aegiomon_cost_plays_ts_tamer) ... ok
+test_analog_youth_add_and_trash (test_loaded_effects.AdditionalEncounterTests.test_analog_youth_add_and_trash) ... ok
+test_analog_youth_ignores_non_digimon (test_loaded_effects.AdditionalEncounterTests.test_analog_youth_ignores_non_digimon) ... ok
+test_no_target_branch_only_in_empty_board (test_loaded_effects.NoTargetBranchTests.test_no_target_branch_only_in_empty_board) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 4.036s
+
+OK

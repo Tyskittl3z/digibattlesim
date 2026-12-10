@@ -109,11 +109,21 @@ class BoardTextPlayerBot(LearningPlayerBot):
             defender = self._card(target)
             delta = (attacker.get('dp') or 0) - (defender.get('dp') or 0)
             return (3.5 if delta > 0 else 0.0 if delta == 0 else -2.0), 'visible printed DP comparison'
-        if kind in ('PLAY_CARD', 'USE_OPTION', 'UNKNOWN_OPTION_ACTION'):
+        if kind in ('PLAY_CARD', 'USE_OPTION', 'UNKNOWN_OPTION_ACTION',
+                    'UNKNOWN_DUAL_OPTION_ACTION'):
             key = candidate['hand_key']
             card = self._card(key)
+            if kind == 'UNKNOWN_DUAL_OPTION_ACTION':
+                option=card['dual_option']
+                return (0.5 + (0.5 if '[Main]' in option['main_text'] else 0.0)
+                        - candidate['printed_cost'] * 0.25), 'own hand Option text and paid memory'
             return (self._printed_value(key, trigger='On Play')
                     - (card.get('play_cost') or 0) * 0.25), 'own hand text and paid memory'
+        if kind == 'ASSEMBLY_PLAY':
+            key=candidate['hand_key']
+            return (self._printed_value(key,trigger='On Play')
+                    - candidate['printed_cost'] * 0.25
+                    + len(candidate['materials']) * 0.3), 'own hand text, visible trash materials and paid memory'
         if kind in ('BATTLE_EVOLUTION', 'BREEDING_EVOLUTION', 'UNKNOWN_BATTLE_EVOLUTION'):
             key = candidate['hand_key']
             return (self._printed_value(key, trigger='When Digivolving') + 0.5

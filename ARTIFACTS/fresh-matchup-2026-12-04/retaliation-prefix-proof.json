@@ -1,0 +1,14 @@
+{
+  "accepted_fact_finding_credit": 0,
+  "current_record": "c75b1eaaca3b65eb7b9f1466ecd62cdb17db0b49b907134ce5fd82c9266ed10c",
+  "exact_replay": true,
+  "final_evaluation_credit": 0,
+  "first": "A",
+  "newly_accepted_commands": 3,
+  "next_halt": "RULE_RETALIATION_SECURITY_BATTLE_REVIEW_REQUIRED: A:BT25-082#1",
+  "preserved_accepted_commands": 21,
+  "preserved_choice_args_and_physical_states": true,
+  "previous_record": "38658edb6c35254bb74784a05338690230228a865a1ec61a6fd5c9f0340d22b8",
+  "schema": "fresh-matchup-prefix-proof-v1",
+  "seed": 3885992243947447115
+}

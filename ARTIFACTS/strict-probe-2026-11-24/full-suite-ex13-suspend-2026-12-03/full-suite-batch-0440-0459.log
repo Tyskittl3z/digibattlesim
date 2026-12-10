@@ -1,0 +1,25 @@
+test_only_one_eligible_dual_trait_must_take_one (test_loaded_effects.SearchJudgeTests.test_only_one_eligible_dual_trait_must_take_one) ... ok
+test_selection_error_does_not_mutate (test_loaded_effects.SearchJudgeTests.test_selection_error_does_not_mutate) ... ok
+test_single_match_choose_one (test_loaded_effects.SearchJudgeTests.test_single_match_choose_one) ... ok
+test_toho_two_category_search_distinct_copies (test_loaded_effects.SearchJudgeTests.test_toho_two_category_search_distinct_copies) ... ok
+test_wrong_deck_rejected (test_loaded_effects.SearchJudgeTests.test_wrong_deck_rejected) ... ok
+test_zero_matches_returns_all_to_bottom (test_loaded_effects.SearchJudgeTests.test_zero_matches_returns_all_to_bottom) ... ok
+test_security_tamer_can_be_played_after_cost (test_loaded_effects.SecurityCardTamerSelectionTests.test_security_tamer_can_be_played_after_cost) ... ok
+test_security_tamer_duplicate_name_rejected (test_loaded_effects.SecurityCardTamerSelectionTests.test_security_tamer_duplicate_name_rejected) ... ok
+test_assembly_offers_three_named_trash_materials_and_stacks_them_for_seven_memory (test_main_actions.MainPlayTests.test_assembly_offers_three_named_trash_materials_and_stacks_them_for_seven_memory) ... ok
+test_hard_play_executes_no_unrelated_timing_or_inherited_effect (test_main_actions.MainPlayTests.test_hard_play_executes_no_unrelated_timing_or_inherited_effect) ... ok
+test_inert_singleton_board_allows_second_plain_or_search_play (test_main_actions.MainPlayTests.test_inert_singleton_board_allows_second_plain_or_search_play) ... ok
+test_live_board_scope_wrong_actor_or_not_in_hand_fails_atomically (test_main_actions.MainPlayTests.test_live_board_scope_wrong_actor_or_not_in_hand_fails_atomically) ... ok
+test_plain_card_first_play_pays_exact_cost_and_registers_physical_stack (test_main_actions.MainPlayTests.test_plain_card_first_play_pays_exact_cost_and_registers_physical_stack) ... ok
+test_plain_play_cannot_bypass_selected_input_capability (test_main_actions.MainPlayTests.test_plain_play_cannot_bypass_selected_input_capability) ... ok
+test_scramble_trash_play_cannot_be_called_without_bound_delay (test_main_actions.MainPlayTests.test_scramble_trash_play_cannot_be_called_without_bound_delay) ... ok
+test_search_play_queues_explicit_effect_before_turn_end (test_main_actions.MainPlayTests.test_search_play_queues_explicit_effect_before_turn_end) ... ok
+test_search_view_cannot_peek_at_deck_outside_forced_activation_window (test_main_actions.MainPlayTests.test_search_view_cannot_peek_at_deck_outside_forced_activation_window) ... ok
+test_ulforce_full_cost_play_queues_both_on_play_effects_and_shared_orientation_opt (test_main_actions.MainPlayTests.test_ulforce_full_cost_play_queues_both_on_play_effects_and_shared_orientation_opt) ... ok
+test_unknown_on_play_or_option_is_not_silently_skipped (test_main_actions.MainPlayTests.test_unknown_on_play_or_option_is_not_silently_skipped) ... ok
+test_caller_mutation_cannot_change_frozen_context (test_match_context.ContextTests.test_caller_mutation_cannot_change_frozen_context) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 7.609s
+
+OK

@@ -1,0 +1,25 @@
+test_unparsed_future_syntax_fails_closed (test_loaded_digivolution.LoadedCardEvolutionTests.test_unparsed_future_syntax_fails_closed) ... ok
+test_aegiomon_cannot_duplicate_tamer_name (test_loaded_effects.AdditionalEncounterTests.test_aegiomon_cannot_duplicate_tamer_name) ... ok
+test_aegiomon_cannot_pay_when_no_security (test_loaded_effects.AdditionalEncounterTests.test_aegiomon_cannot_pay_when_no_security) ... ok
+test_aegiomon_cost_plays_ts_tamer (test_loaded_effects.AdditionalEncounterTests.test_aegiomon_cost_plays_ts_tamer) ... ok
+test_analog_youth_add_and_trash (test_loaded_effects.AdditionalEncounterTests.test_analog_youth_add_and_trash) ... ok
+test_analog_youth_ignores_non_digimon (test_loaded_effects.AdditionalEncounterTests.test_analog_youth_ignores_non_digimon) ... ok
+test_no_target_branch_only_in_empty_board (test_loaded_effects.NoTargetBranchTests.test_no_target_branch_only_in_empty_board) ... ok
+test_q5613_no_cost_no_play (test_loaded_effects.OfficialAegiomonQATests.test_q5613_no_cost_no_play) ... ok
+test_q5613_pay_security_decline_tamer (test_loaded_effects.OfficialAegiomonQATests.test_q5613_pay_security_decline_tamer) ... ok
+test_kokeshimon_cost_deletes_itself_and_opponent (test_loaded_effects.OpponentTargetsTests.test_kokeshimon_cost_deletes_itself_and_opponent) ... ok
+test_musyamon_cost_and_delete (test_loaded_effects.OpponentTargetsTests.test_musyamon_cost_and_delete) ... ok
+test_shellmon_locks_plain_battle_card (test_loaded_effects.OpponentTargetsTests.test_shellmon_locks_plain_battle_card) ... ok
+test_target_effect_not_other_decks (test_loaded_effects.OpponentTargetsTests.test_target_effect_not_other_decks) ... ok
+test_asuna_qualifies_from_ts_trait (test_loaded_effects.SearchJudgeTests.test_asuna_qualifies_from_ts_trait) ... ok
+test_bottom_order_and_replay_hash (test_loaded_effects.SearchJudgeTests.test_bottom_order_and_replay_hash) ... ok
+test_discard_noneligible_rejected (test_loaded_effects.SearchJudgeTests.test_discard_noneligible_rejected) ... ok
+test_empty_deck_effect_draw_not_defeat (test_loaded_effects.SearchJudgeTests.test_empty_deck_effect_draw_not_defeat) ... ok
+test_hanimon_discard_draw_optional (test_loaded_effects.SearchJudgeTests.test_hanimon_discard_draw_optional) ... ok
+test_jupiter_two_category_search_must_take_two (test_loaded_effects.SearchJudgeTests.test_jupiter_two_category_search_must_take_two) ... ok
+test_official_card_text_pins (test_loaded_effects.SearchJudgeTests.test_official_card_text_pins) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.005s
+
+OK
